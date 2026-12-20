@@ -1,0 +1,345 @@
+{
+  "schema_version": "1.0.0",
+  "stations": [
+    {
+      "id": "crate",
+      "name": "Ingredient Crate",
+      "action": "pickup_infinite"
+    },
+    {
+      "id": "counter",
+      "name": "Prep Counter",
+      "action": "place_or_combine"
+    },
+    {
+      "id": "chopping_board",
+      "name": "Chopping Board",
+      "action": "hold_to_chop",
+      "base_duration_sec": 2.5
+    },
+    {
+      "id": "stove_pot",
+      "name": "Boiling Pot",
+      "action": "auto_cook",
+      "cook_sec": 8.0,
+      "burn_sec": 15.0,
+      "capacity": 3
+    },
+    {
+      "id": "stove_pan",
+      "name": "Frying Pan",
+      "action": "auto_cook",
+      "cook_sec": 6.5,
+      "burn_sec": 13.0,
+      "capacity": 1
+    },
+    {
+      "id": "fryer",
+      "name": "Deep Fryer",
+      "action": "auto_cook",
+      "cook_sec": 5.5,
+      "burn_sec": 11.5,
+      "capacity": 1
+    },
+    {
+      "id": "rice_cooker",
+      "name": "Rice Cooker",
+      "action": "auto_cook",
+      "cook_sec": 6.0,
+      "burn_sec": 14.0,
+      "capacity": 1
+    },
+    {
+      "id": "steamer",
+      "name": "Bamboo Steamer",
+      "action": "auto_cook",
+      "cook_sec": 7.0,
+      "burn_sec": 15.0,
+      "capacity": 2
+    },
+    {
+      "id": "brick_oven",
+      "name": "Brick Oven",
+      "action": "auto_cook",
+      "cook_sec": 8.5,
+      "burn_sec": 14.0,
+      "capacity": 1
+    },
+    {
+      "id": "mixer",
+      "name": "Stand Mixer",
+      "action": "auto_mix",
+      "cook_sec": 5.0,
+      "burn_sec": null,
+      "capacity": 3
+    },
+    {
+      "id": "sink",
+      "name": "Dishwashing Sink",
+      "action": "hold_to_wash",
+      "base_duration_sec": 2.8
+    },
+    {
+      "id": "plate_return",
+      "name": "Dirty Plate Return",
+      "action": "spawn_dirty_plate",
+      "return_delay_sec": 4.0
+    },
+    {
+      "id": "serving_hatch",
+      "name": "Serving Conveyor",
+      "action": "deliver_dish"
+    },
+    {
+      "id": "trash",
+      "name": "Trash Bin",
+      "action": "discard_item"
+    },
+    {
+      "id": "extinguisher_stand",
+      "name": "Fire Extinguisher",
+      "action": "pickup_extinguisher"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "garden_salad",
+      "name": "Garden Salad",
+      "world": 1,
+      "base_points": 30,
+      "order_time_sec": 45,
+      "steps": [
+        "chop(lettuce)",
+        "chop(tomato)",
+        "plate(chopped_lettuce, chopped_tomato)"
+      ]
+    },
+    {
+      "id": "deluxe_salad",
+      "name": "Deluxe Cucumber Salad",
+      "world": 1,
+      "base_points": 45,
+      "order_time_sec": 52,
+      "steps": [
+        "chop(lettuce)",
+        "chop(tomato)",
+        "chop(cucumber)",
+        "plate(all)"
+      ]
+    },
+    {
+      "id": "tomato_soup",
+      "name": "Roasted Tomato Soup",
+      "world": 1,
+      "base_points": 50,
+      "order_time_sec": 60,
+      "steps": [
+        "chop(tomato) x3",
+        "boil_in_pot(3x chopped_tomato)",
+        "pour_to_plate()"
+      ]
+    },
+    {
+      "id": "mushroom_onion_soup",
+      "name": "Wild Mushroom Onion Soup",
+      "world": 1,
+      "base_points": 60,
+      "order_time_sec": 65,
+      "steps": [
+        "chop(mushroom) x2",
+        "chop(onion)",
+        "boil_in_pot(all)",
+        "pour_to_plate()"
+      ]
+    },
+    {
+      "id": "classic_burger",
+      "name": "Classic Cheeseburger",
+      "world": 1,
+      "base_points": 60,
+      "order_time_sec": 65,
+      "steps": [
+        "chop(beef)",
+        "fry_pan(chopped_beef)",
+        "chop(cheese)",
+        "plate(bun, cooked_patty, chopped_cheese)"
+      ]
+    },
+    {
+      "id": "deluxe_burger_fries",
+      "name": "Deluxe Burger & Fries",
+      "world": 1,
+      "base_points": 80,
+      "order_time_sec": 75,
+      "steps": [
+        "chop(beef)->fry_pan",
+        "chop(lettuce)",
+        "chop(tomato)",
+        "chop(potato)->deep_fryer",
+        "plate(bun, patty, lettuce, tomato, fries)"
+      ]
+    },
+    {
+      "id": "street_taco",
+      "name": "Street Beef Taco",
+      "world": 2,
+      "base_points": 60,
+      "order_time_sec": 60,
+      "steps": [
+        "chop(beef)->fry_pan",
+        "chop(tomato)",
+        "chop(cheese)",
+        "plate(tortilla, cooked_beef, chopped_tomato, chopped_cheese)"
+      ]
+    },
+    {
+      "id": "salmon_sushi_roll",
+      "name": "Salmon Maki Roll",
+      "world": 2,
+      "base_points": 65,
+      "order_time_sec": 65,
+      "steps": [
+        "cook(rice)",
+        "chop(salmon)",
+        "chop(cucumber)",
+        "plate(nori, cooked_rice, chopped_salmon, chopped_cucumber)"
+      ]
+    },
+    {
+      "id": "spicy_tonkotsu_ramen",
+      "name": "Tonkotsu Ramen",
+      "world": 2,
+      "base_points": 85,
+      "order_time_sec": 78,
+      "steps": [
+        "boil_in_pot(broth, noodles)",
+        "chop(pork)->fry_pan",
+        "chop(scallion)",
+        "plate(boiled_ramen, cooked_pork, chopped_scallion)"
+      ]
+    },
+    {
+      "id": "steamed_gyoza",
+      "name": "Steamed Pork Gyoza",
+      "world": 2,
+      "base_points": 65,
+      "order_time_sec": 65,
+      "steps": [
+        "chop(pork)",
+        "chop(cabbage)",
+        "steam(dough, chopped_pork, chopped_cabbage)",
+        "plate(steamed_gyoza)"
+      ]
+    },
+    {
+      "id": "margherita_pizza",
+      "name": "Wood-Fired Margherita Pizza",
+      "world": 3,
+      "base_points": 75,
+      "order_time_sec": 72,
+      "steps": [
+        "chop(tomato)",
+        "chop(cheese)",
+        "combine(dough, chopped_tomato, chopped_cheese)",
+        "bake_oven(raw_pizza)",
+        "plate(baked_pizza)"
+      ]
+    },
+    {
+      "id": "pepperoni_truffle_pizza",
+      "name": "Pepperoni Mushroom Pizza",
+      "world": 3,
+      "base_points": 90,
+      "order_time_sec": 80,
+      "steps": [
+        "chop(tomato)",
+        "chop(cheese)",
+        "chop(pepperoni)",
+        "chop(mushroom)",
+        "combine(dough, all)",
+        "bake_oven(raw_pizza)",
+        "plate(baked_pizza)"
+      ]
+    },
+    {
+      "id": "pasta_bolognese",
+      "name": "Pasta Bolognese",
+      "world": 3,
+      "base_points": 80,
+      "order_time_sec": 75,
+      "steps": [
+        "boil_in_pot(pasta)",
+        "chop(beef)->fry_pan",
+        "chop(tomato)->fry_pan",
+        "plate(cooked_pasta, meat_sauce)"
+      ]
+    },
+    {
+      "id": "steak_frites",
+      "name": "Garlic Herb Steak Frites",
+      "world": 3,
+      "base_points": 85,
+      "order_time_sec": 72,
+      "steps": [
+        "fry_pan(steak)",
+        "chop(potato)->deep_fryer",
+        "chop(mushroom)->fry_pan",
+        "plate(cooked_steak, fries, sauteed_mushroom)"
+      ]
+    },
+    {
+      "id": "katsu_bento",
+      "name": "Express Katsu Bento",
+      "world": 4,
+      "base_points": 95,
+      "order_time_sec": 82,
+      "steps": [
+        "cook(rice)",
+        "chop(pork)->deep_fryer",
+        "chop(cabbage)",
+        "plate(cooked_rice, fried_katsu, chopped_cabbage)"
+      ]
+    },
+    {
+      "id": "seafood_platter",
+      "name": "Captain's Grilled Seafood",
+      "world": 4,
+      "base_points": 90,
+      "order_time_sec": 78,
+      "steps": [
+        "chop(fish)->fry_pan",
+        "chop(shrimp)->fry_pan",
+        "chop(potato)->deep_fryer",
+        "plate(cooked_fish, cooked_shrimp, fries)"
+      ]
+    },
+    {
+      "id": "berry_layer_cake",
+      "name": "Artisan Berry Cake",
+      "world": 4,
+      "base_points": 95,
+      "order_time_sec": 85,
+      "steps": [
+        "mix(flour, egg, sugar)",
+        "chop(strawberry)->mix",
+        "bake_oven(berry_batter)",
+        "plate(baked_berry_cake)"
+      ]
+    },
+    {
+      "id": "wagyu_fried_rice",
+      "name": "Teppanyaki Wagyu Fried Rice",
+      "world": 5,
+      "base_points": 105,
+      "order_time_sec": 85,
+      "steps": [
+        "cook(rice)",
+        "chop(wagyu)->fry_pan",
+        "chop(egg)->fry_pan",
+        "chop(scallion)",
+        "combine_pan(cooked_rice, cooked_wagyu, cooked_egg, scallion)",
+        "plate()"
+      ]
+    }
+  ]
+}

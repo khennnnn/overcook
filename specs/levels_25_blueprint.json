@@ -1,0 +1,737 @@
+{
+  "schema_version": "1.0.0",
+  "total_levels": 25,
+  "worlds": [
+    {
+      "id": 1,
+      "name": "Cozy Bistro",
+      "theme_color": "#F59E0B",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Street Food Alley",
+      "theme_color": "#EF4444",
+      "levels": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Artisan Trattoria",
+      "theme_color": "#10B981",
+      "levels": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Extreme Expeditions",
+      "theme_color": "#3B82F6",
+      "levels": [
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Neon Cyber-Kitchen",
+      "theme_color": "#A855F7",
+      "levels": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "world": 1,
+      "name": "Morning Prep",
+      "grid": [
+        14,
+        9
+      ],
+      "duration_sec": 180,
+      "dishes": [
+        "garden_salad",
+        "deluxe_salad"
+      ],
+      "mechanics": [
+        "basic_prep",
+        "dishwashing"
+      ],
+      "stars": [
+        160,
+        280,
+        420
+      ],
+      "max_concurrent_orders": 3,
+      "order_interval_sec": 18,
+      "coop_note": "Open kitchen layout; one chops while the other plates & washes."
+    },
+    {
+      "id": 2,
+      "world": 1,
+      "name": "Soup Kitchen",
+      "grid": [
+        14,
+        9
+      ],
+      "duration_sec": 180,
+      "dishes": [
+        "tomato_soup",
+        "mushroom_onion_soup"
+      ],
+      "mechanics": [
+        "boiling_pots",
+        "burn_fire_extinguisher"
+      ],
+      "stars": [
+        200,
+        340,
+        500
+      ],
+      "max_concurrent_orders": 3,
+      "order_interval_sec": 17,
+      "coop_note": "3 boiling pots on north wall; coordinate chopping 3x ingredients rapidly."
+    },
+    {
+      "id": 3,
+      "world": 1,
+      "name": "Burger Rush",
+      "grid": [
+        15,
+        9
+      ],
+      "duration_sec": 180,
+      "dishes": [
+        "classic_burger",
+        "garden_salad"
+      ],
+      "mechanics": [
+        "frying_pan",
+        "multi_assembly"
+      ],
+      "stars": [
+        220,
+        380,
+        560
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 16,
+      "coop_note": "Grill line vs Assembly line roles."
+    },
+    {
+      "id": 4,
+      "world": 1,
+      "name": "Split Counter",
+      "grid": [
+        15,
+        9
+      ],
+      "duration_sec": 195,
+      "dishes": [
+        "garden_salad",
+        "classic_burger"
+      ],
+      "mechanics": [
+        "divided_kitchen",
+        "throw_pass_items"
+      ],
+      "stars": [
+        240,
+        400,
+        580
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 15,
+      "coop_note": "Central counter splits room: Left chef has crates & boards, Right chef has stoves, sink & serving hatch."
+    },
+    {
+      "id": 5,
+      "world": 1,
+      "name": "Bistro Boss Rush",
+      "grid": [
+        16,
+        10
+      ],
+      "duration_sec": 210,
+      "dishes": [
+        "tomato_soup",
+        "classic_burger",
+        "deluxe_burger_fries"
+      ],
+      "mechanics": [
+        "deep_fryer",
+        "rush_wave_at_60s"
+      ],
+      "stars": [
+        320,
+        520,
+        760
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 14,
+      "coop_note": "World 1 Finale: Introduces deep fryer and final-minute order rush."
+    },
+    {
+      "id": 6,
+      "world": 2,
+      "name": "Taco Truck Crossing",
+      "grid": [
+        16,
+        10
+      ],
+      "duration_sec": 195,
+      "dishes": [
+        "street_taco",
+        "garden_salad"
+      ],
+      "mechanics": [
+        "periodic_pedestrian_traffic",
+        "two_trucks_throw_gap"
+      ],
+      "stars": [
+        260,
+        440,
+        640
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 15,
+      "coop_note": "Crosswalk knocks back chefs every 12s; throwing tortillas/meat saves time."
+    },
+    {
+      "id": 7,
+      "world": 2,
+      "name": "Conveyor Sushi Bar",
+      "grid": [
+        16,
+        10
+      ],
+      "duration_sec": 195,
+      "dishes": [
+        "salmon_sushi_roll",
+        "deluxe_salad"
+      ],
+      "mechanics": [
+        "rice_cooker",
+        "conveyor_belt_loop"
+      ],
+      "stars": [
+        280,
+        460,
+        680
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 15,
+      "coop_note": "Central conveyor loops raw ingredients & dirty plates between north and south zones."
+    },
+    {
+      "id": 8,
+      "world": 2,
+      "name": "Ramen Express",
+      "grid": [
+        16,
+        10
+      ],
+      "duration_sec": 210,
+      "dishes": [
+        "spicy_tonkotsu_ramen",
+        "steamed_gyoza"
+      ],
+      "mechanics": [
+        "narrow_aisles",
+        "dash_boost_essential",
+        "bamboo_steamer"
+      ],
+      "stars": [
+        320,
+        520,
+        740
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 15,
+      "coop_note": "Tight 1-tile corridors require clear role assignment to prevent bumping."
+    },
+    {
+      "id": 9,
+      "world": 2,
+      "name": "Dual Kitchen Bridge",
+      "grid": [
+        17,
+        10
+      ],
+      "duration_sec": 210,
+      "dishes": [
+        "street_taco",
+        "salmon_sushi_roll"
+      ],
+      "mechanics": [
+        "retractable_bridge_18s"
+      ],
+      "stars": [
+        300,
+        500,
+        720
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 14,
+      "coop_note": "Bridge opens/closes every 18s with 3s visual warning; don't fall into the canal!"
+    },
+    {
+      "id": 10,
+      "world": 2,
+      "name": "Night Market Chaos",
+      "grid": [
+        17,
+        10
+      ],
+      "duration_sec": 225,
+      "dishes": [
+        "salmon_sushi_roll",
+        "spicy_tonkotsu_ramen",
+        "steamed_gyoza"
+      ],
+      "mechanics": [
+        "conveyor_belts",
+        "rush_wave",
+        "high_combo_bonus"
+      ],
+      "stars": [
+        380,
+        620,
+        880
+      ],
+      "max_concurrent_orders": 5,
+      "order_interval_sec": 13,
+      "coop_note": "World 2 Finale: Full Asian street market with 3 simultaneous cooking methods."
+    },
+    {
+      "id": 11,
+      "world": 3,
+      "name": "Brick Oven Basics",
+      "grid": [
+        16,
+        10
+      ],
+      "duration_sec": 195,
+      "dishes": [
+        "margherita_pizza",
+        "pepperoni_truffle_pizza"
+      ],
+      "mechanics": [
+        "brick_oven",
+        "fast_burn_timer"
+      ],
+      "stars": [
+        300,
+        500,
+        720
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 15,
+      "coop_note": "Two brick ovens; dough assembly station sits centrally."
+    },
+    {
+      "id": 12,
+      "world": 3,
+      "name": "Pasta Fresca",
+      "grid": [
+        16,
+        10
+      ],
+      "duration_sec": 210,
+      "dishes": [
+        "pasta_bolognese",
+        "tomato_soup"
+      ],
+      "mechanics": [
+        "dual_boil_and_saute",
+        "steam_fog_visual"
+      ],
+      "stars": [
+        320,
+        540,
+        780
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 14,
+      "coop_note": "Coordinate boiling pasta and pan-frying meat sauce simultaneously."
+    },
+    {
+      "id": 13,
+      "world": 3,
+      "name": "Rotating Dining Floor",
+      "grid": [
+        17,
+        11
+      ],
+      "duration_sec": 210,
+      "dishes": [
+        "margherita_pizza",
+        "steak_frites"
+      ],
+      "mechanics": [
+        "rotating_center_island_20s"
+      ],
+      "stars": [
+        340,
+        560,
+        800
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 14,
+      "coop_note": "Center 5x5 station island rotates 90 degrees every 20s."
+    },
+    {
+      "id": 14,
+      "world": 3,
+      "name": "Slippery Oil & Flame",
+      "grid": [
+        17,
+        11
+      ],
+      "duration_sec": 210,
+      "dishes": [
+        "steak_frites",
+        "pasta_bolognese"
+      ],
+      "mechanics": [
+        "low_friction_oil_tiles",
+        "spreading_grease_fire"
+      ],
+      "stars": [
+        350,
+        580,
+        820
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 14,
+      "coop_note": "Low-friction kitchen tiles cause chef drift; fires spread to adjacent stations every 4s."
+    },
+    {
+      "id": 15,
+      "world": 3,
+      "name": "Grand Trattoria Gala",
+      "grid": [
+        18,
+        11
+      ],
+      "duration_sec": 225,
+      "dishes": [
+        "pepperoni_truffle_pizza",
+        "pasta_bolognese",
+        "berry_layer_cake"
+      ],
+      "mechanics": [
+        "stand_mixer",
+        "vip_golden_orders"
+      ],
+      "stars": [
+        420,
+        680,
+        960
+      ],
+      "max_concurrent_orders": 5,
+      "order_interval_sec": 13,
+      "coop_note": "World 3 Finale: VIP Golden Orders yield 2x points but expire 30% faster."
+    },
+    {
+      "id": 16,
+      "world": 4,
+      "name": "Bullet Train Galley",
+      "grid": [
+        18,
+        10
+      ],
+      "duration_sec": 210,
+      "dishes": [
+        "katsu_bento",
+        "salmon_sushi_roll"
+      ],
+      "mechanics": [
+        "decoupling_train_cars_25s"
+      ],
+      "stars": [
+        360,
+        600,
+        860
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 14,
+      "coop_note": "Left & right train cars decouple for 10s every 25s — stock prep items beforehand!"
+    },
+    {
+      "id": 17,
+      "world": 4,
+      "name": "Pirate Ship Deck",
+      "grid": [
+        18,
+        11
+      ],
+      "duration_sec": 210,
+      "dishes": [
+        "seafood_platter",
+        "mushroom_onion_soup"
+      ],
+      "mechanics": [
+        "ship_tilt_sliding_counters_16s"
+      ],
+      "stars": [
+        380,
+        620,
+        880
+      ],
+      "max_concurrent_orders": 4,
+      "order_interval_sec": 14,
+      "coop_note": "Deck tilts left/right every 16s, sliding movable prep carts across rails."
+    },
+    {
+      "id": 18,
+      "world": 4,
+      "name": "Portal Bakery",
+      "grid": [
+        18,
+        11
+      ],
+      "duration_sec": 225,
+      "dishes": [
+        "berry_layer_cake",
+        "margherita_pizza"
+      ],
+      "mechanics": [
+        "color_coded_teleporters",
+        "isolated_islands"
+      ],
+      "stars": [
+        400,
+        660,
+        940
+      ],
+      "max_concurrent_orders": 5,
+      "order_interval_sec": 13,
+      "coop_note": "Blue and Orange portals teleport both chefs and thrown ingredients across 3 floating islands."
+    },
+    {
+      "id": 19,
+      "world": 4,
+      "name": "Volcano Teppanyaki",
+      "grid": [
+        18,
+        11
+      ],
+      "duration_sec": 225,
+      "dishes": [
+        "wagyu_fried_rice",
+        "steak_frites"
+      ],
+      "mechanics": [
+        "shifting_lava_rifts_22s",
+        "rapid_burn_heat"
+      ],
+      "stars": [
+        420,
+        700,
+        980
+      ],
+      "max_concurrent_orders": 5,
+      "order_interval_sec": 13,
+      "coop_note": "Ambient heat accelerates pan burn speed by 25%; lava cracks reshape walkable paths."
+    },
+    {
+      "id": 20,
+      "world": 4,
+      "name": "Skyscraper Elevator",
+      "grid": [
+        18,
+        11
+      ],
+      "duration_sec": 240,
+      "dishes": [
+        "deluxe_burger_fries",
+        "katsu_bento",
+        "berry_layer_cake"
+      ],
+      "mechanics": [
+        "switch_operated_elevators",
+        "vip_golden_orders"
+      ],
+      "stars": [
+        460,
+        760,
+        1080
+      ],
+      "max_concurrent_orders": 5,
+      "order_interval_sec": 12,
+      "coop_note": "World 4 Finale: Floor pressure switches move horizontal/vertical shuttle platforms for your partner."
+    },
+    {
+      "id": 21,
+      "world": 5,
+      "name": "Conveyor Matrix",
+      "grid": [
+        18,
+        11
+      ],
+      "duration_sec": 225,
+      "dishes": [
+        "spicy_tonkotsu_ramen",
+        "steamed_gyoza",
+        "wagyu_fried_rice"
+      ],
+      "mechanics": [
+        "reversible_conveyor_switches",
+        "high_speed_belts"
+      ],
+      "stars": [
+        460,
+        760,
+        1080
+      ],
+      "max_concurrent_orders": 5,
+      "order_interval_sec": 12,
+      "coop_note": "Toggle floor buttons to reverse conveyor belt directions for rapid ingredient routing."
+    },
+    {
+      "id": 22,
+      "world": 5,
+      "name": "Blackout Bistro",
+      "grid": [
+        18,
+        11
+      ],
+      "duration_sec": 225,
+      "dishes": [
+        "street_taco",
+        "steak_frites",
+        "tomato_soup"
+      ],
+      "mechanics": [
+        "periodic_power_outage",
+        "headlamp_cone_lighting",
+        "generator_switch"
+      ],
+      "stars": [
+        460,
+        760,
+        1080
+      ],
+      "max_concurrent_orders": 5,
+      "order_interval_sec": 12,
+      "coop_note": "Power fails every 35s; chefs see via dynamic light cones until someone resets the breaker."
+    },
+    {
+      "id": 23,
+      "world": 5,
+      "name": "Zero-G Space Station",
+      "grid": [
+        18,
+        11
+      ],
+      "duration_sec": 240,
+      "dishes": [
+        "deluxe_burger_fries",
+        "pepperoni_truffle_pizza",
+        "spicy_tonkotsu_ramen"
+      ],
+      "mechanics": [
+        "teleporters",
+        "timed_airlock_doors",
+        "low_friction_drift"
+      ],
+      "stars": [
+        500,
+        820,
+        1160
+      ],
+      "max_concurrent_orders": 5,
+      "order_interval_sec": 12,
+      "coop_note": "Airlock doors cycle on 15s timers; combine portals and dash momentum."
+    },
+    {
+      "id": 24,
+      "world": 5,
+      "name": "Clockwork Grand Kitchen",
+      "grid": [
+        18,
+        12
+      ],
+      "duration_sec": 240,
+      "dishes": [
+        "katsu_bento",
+        "seafood_platter",
+        "pasta_bolognese",
+        "berry_layer_cake"
+      ],
+      "mechanics": [
+        "rotating_islands",
+        "teleporters",
+        "dual_sinks",
+        "vip_golden_orders"
+      ],
+      "stars": [
+        540,
+        880,
+        1250
+      ],
+      "max_concurrent_orders": 6,
+      "order_interval_sec": 11,
+      "coop_note": "Penultimate test: 4 complex dishes, rotating gears, and teleporter loops."
+    },
+    {
+      "id": 25,
+      "world": 5,
+      "name": "The Final Service: Iron Chef Gauntlet",
+      "grid": [
+        20,
+        12
+      ],
+      "duration_sec": 270,
+      "dishes": [
+        "garden_salad",
+        "tomato_soup",
+        "deluxe_burger_fries",
+        "spicy_tonkotsu_ramen",
+        "pepperoni_truffle_pizza",
+        "wagyu_fried_rice",
+        "berry_layer_cake"
+      ],
+      "mechanics": [
+        "3_phase_morphing_arena",
+        "conveyors",
+        "teleporters",
+        "vip_golden_orders",
+        "boss_rush_finale"
+      ],
+      "stars": [
+        650,
+        1050,
+        1500
+      ],
+      "max_concurrent_orders": 6,
+      "order_interval_sec": 10,
+      "coop_note": "Final Boss Level (4m30s): Arena morphs through 3 Acts — Act 1 Appetizers (0-90s), Act 2 Mains (90-180s), Act 3 Grand Finale & Desserts (180-270s)."
+    }
+  ]
+}
