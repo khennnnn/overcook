@@ -13,23 +13,10 @@ window.NB = window.NB || {};
       animatedWater: false,
       heatShimmer: false,
       floorSpecular: false,
-      maxParticles: 24
+      maxParticles: 32
     },
     medium: {
       id: 'medium', label: 'Medium',
-      dprCap: 2.0, spriteScale: 2.0,
-      shadows: 'soft',
-      dynamicLights: false,
-      bloom: false,
-      postVignette: false,
-      ambientFx: false,
-      animatedWater: true,
-      heatShimmer: false,
-      floorSpecular: true,
-      maxParticles: 64
-    },
-    high: {
-      id: 'high', label: 'High',
       dprCap: 2.0, spriteScale: 2.0,
       shadows: 'soft',
       dynamicLights: true,
@@ -39,11 +26,24 @@ window.NB = window.NB || {};
       animatedWater: true,
       heatShimmer: false,
       floorSpecular: true,
-      maxParticles: 140
+      maxParticles: 80
+    },
+    high: {
+      id: 'high', label: 'High',
+      dprCap: 2.0, spriteScale: 2.2,
+      shadows: 'soft',
+      dynamicLights: true,
+      bloom: true,
+      postVignette: true,
+      ambientFx: true,
+      animatedWater: true,
+      heatShimmer: true,
+      floorSpecular: true,
+      maxParticles: 160
     },
     ultra: {
       id: 'ultra', label: 'Ultra',
-      dprCap: 3.0, spriteScale: 2.5,
+      dprCap: 3.0, spriteScale: 2.6,
       shadows: 'soft',
       dynamicLights: true,
       bloom: true,
@@ -65,8 +65,8 @@ window.NB = window.NB || {};
 
   function freeCanvas(c) {
     if (!c) return;
-    c.width = 0;
-    c.height = 0;
+    c.width = 1;
+    c.height = 1;
   }
 
   function roundedRectPath(ctx, x, y, w, h, r) {
@@ -85,163 +85,228 @@ window.NB = window.NB || {};
   }
 
   function bakeGlow(r, g, b, coreAlpha) {
-    const sz = 128;
+    const sz = 160;
     const c = makeCanvas(sz, sz);
     const ctx = c.getContext('2d');
-    const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
+    const half = sz * 0.5;
+    const grad = ctx.createRadialGradient(half, half, 2, half, half, half);
     grad.addColorStop(0, `rgba(${r},${g},${b},${coreAlpha})`);
-    grad.addColorStop(0.35, `rgba(${r},${g},${b},${coreAlpha * 0.45})`);
-    grad.addColorStop(0.7, `rgba(${r},${g},${b},${coreAlpha * 0.14})`);
+    grad.addColorStop(0.28, `rgba(${r},${g},${b},${coreAlpha * 0.58})`);
+    grad.addColorStop(0.62, `rgba(${r},${g},${b},${coreAlpha * 0.16})`);
     grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, sz, sz);
     return c;
   }
 
-  // ==================== PROCEDURAL FLOOR TILE BAKER ====================
-  function drawFloorTile(ctx, world, x, y, ts, parity) {
+  function bakeSoftPuff() {
+    const sz = 64;
+    const c = makeCanvas(sz, sz);
+    const ctx = c.getContext('2d');
+    const puffs = [
+      [32, 32, 22, 0.55],
+      [22, 34, 15, 0.42],
+      [42, 33, 15, 0.42],
+      [32, 23, 16, 0.44]
+    ];
+    for (let i = 0; i < puffs.length; i++) {
+      const [px, py, pr, a] = puffs[i];
+      const g = ctx.createRadialGradient(px, py, 1, px, py, pr);
+      g.addColorStop(0, `rgba(255,255,255,${a})`);
+      g.addColorStop(0.6, `rgba(255,255,255,${a * 0.45})`);
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return c;
+  }
+
+  function bakeSparkle() {
+    const sz = 48;
+    const c = makeCanvas(sz, sz);
+    const ctx = c.getContext('2d');
+    const cx = 24, cy = 24;
+    const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 18);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.35, 'rgba(254,240,138,0.75)');
+    g.addColorStop(1, 'rgba(251,191,36,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, sz, sz);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(cx, 3);
+    ctx.quadraticCurveTo(cx + 2, cy - 2, 45, cy);
+    ctx.quadraticCurveTo(cx + 2, cy + 2, cx, 45);
+    ctx.quadraticCurveTo(cx - 2, cy + 2, 3, cy);
+    ctx.quadraticCurveTo(cx - 2, cy - 2, cx, 3);
+    ctx.closePath();
+    ctx.fill();
+    return c;
+  }
+
+  function tileHash(x, y) {
+    let n = (x * 374761393 + y * 668265263) ^ 0x5bf03635;
+    n = (n ^ (n >>> 13)) * 1274126177;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  }
+
+  // ==================== PROCEDURAL CINEMATIC FLOOR TILE BAKER ====================
+  function drawFloorTile(ctx, world, x, y, ts, parity, gx, gy) {
     const wid = world.id;
+    const h = tileHash(gx || 0, gy || 0);
     ctx.fillStyle = parity ? world.flA : world.flB;
     ctx.fillRect(x, y, ts, ts);
 
     if (wid === 1) {
-      // World 1: Cozy Bistro warm oak hardwood planks
       const planks = 3;
       const ph = ts / planks;
       for (let i = 0; i < planks; i++) {
         const py = y + i * ph;
-        ctx.fillStyle = (i + parity) % 2 === 0 ? 'rgba(255,215,170,0.055)' : 'rgba(18,10,5,0.07)';
+        const shade = ((i + parity) % 2 === 0) ? 0.065 : -0.055;
+        ctx.fillStyle = shade > 0 ? `rgba(255,220,175,${shade})` : `rgba(18,8,2,${-shade})`;
         ctx.fillRect(x, py, ts, ph);
-        ctx.strokeStyle = 'rgba(22,12,6,0.28)';
+        ctx.fillStyle = 'rgba(255,238,210,0.05)';
+        ctx.fillRect(x, py + 0.5, ts, Math.max(1, ph * 0.14));
+        ctx.strokeStyle = 'rgba(18,9,4,0.34)';
         ctx.lineWidth = Math.max(1, ts * 0.018);
         ctx.beginPath();
         ctx.moveTo(x, py + ph);
         ctx.lineTo(x + ts, py + ph);
         ctx.stroke();
-        // Subtle wood grain line
-        ctx.strokeStyle = 'rgba(255,230,190,0.05)';
+        ctx.strokeStyle = 'rgba(255,232,196,0.055)';
         ctx.beginPath();
-        ctx.moveTo(x + ts * 0.08, py + ph * 0.45);
-        ctx.quadraticCurveTo(x + ts * 0.5, py + ph * 0.32, x + ts * 0.92, py + ph * 0.55);
+        ctx.moveTo(x + ts * 0.04, py + ph * (0.4 + h * 0.2));
+        ctx.bezierCurveTo(x + ts * 0.35, py + ph * 0.25, x + ts * 0.65, py + ph * 0.72, x + ts * 0.96, py + ph * 0.48);
         ctx.stroke();
       }
-      // Plank vertical joint
-      const jx = x + (parity ? ts * 0.35 : ts * 0.68);
-      ctx.strokeStyle = 'rgba(22,12,6,0.24)';
+      const jx = x + ts * (0.2 + h * 0.6);
+      ctx.strokeStyle = 'rgba(18,9,4,0.28)';
       ctx.beginPath();
-      ctx.moveTo(jx, y);
-      ctx.lineTo(jx, y + ph);
-      ctx.moveTo(x + ts - (jx - x), y + ph);
-      ctx.lineTo(x + ts - (jx - x), y + ph * 2);
+      ctx.moveTo(jx, y); ctx.lineTo(jx, y + ph);
+      ctx.moveTo(x + ts - (jx - x), y + ph); ctx.lineTo(x + ts - (jx - x), y + ph * 2);
+      ctx.moveTo(x + ((jx - x + ts * 0.4) % ts), y + ph * 2); ctx.lineTo(x + ((jx - x + ts * 0.4) % ts), y + ts);
       ctx.stroke();
     } else if (wid === 2) {
-      // World 2: Street Food Alley damp slate pavers
-      ctx.strokeStyle = 'rgba(10,12,20,0.42)';
-      ctx.lineWidth = Math.max(1, ts * 0.025);
+      ctx.fillStyle = parity ? '#272c3f' : '#202536';
+      ctx.fillRect(x, y, ts, ts);
+      ctx.strokeStyle = 'rgba(8,10,18,0.52)';
+      ctx.lineWidth = Math.max(1, ts * 0.028);
       ctx.strokeRect(x + 1, y + 1, ts - 2, ts - 2);
-      // Inner stone bevel highlight
-      ctx.strokeStyle = 'rgba(148,163,184,0.09)';
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)';
       ctx.beginPath();
       ctx.moveTo(x + 2, y + ts - 2);
       ctx.lineTo(x + 2, y + 2);
       ctx.lineTo(x + ts - 2, y + 2);
       ctx.stroke();
-      if (parity) {
-        // Subtle damp street reflection patch
-        ctx.fillStyle = 'rgba(56,189,248,0.045)';
-        ctx.beginPath();
-        ctx.ellipse(x + ts * 0.55, y + ts * 0.48, ts * 0.28, ts * 0.16, -0.25, 0, Math.PI * 2);
-        ctx.fill();
+      if (h > 0.56) {
+        const rg = ctx.createRadialGradient(x + ts * 0.52, y + ts * 0.5, 1, x + ts * 0.52, y + ts * 0.5, ts * 0.36);
+        rg.addColorStop(0, h > 0.78 ? 'rgba(244,114,182,0.11)' : 'rgba(56,189,248,0.11)');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(x, y, ts, ts);
       }
     } else if (wid === 3) {
-      // World 3: Artisan Trattoria Tuscan marble checkerboard
-      ctx.fillStyle = parity ? '#485950' : '#334039';
+      ctx.fillStyle = parity ? '#4d5f56' : '#323f39';
       ctx.fillRect(x, y, ts, ts);
-      // Diagonal marble vein
-      ctx.strokeStyle = parity ? 'rgba(241,245,249,0.08)' : 'rgba(209,250,229,0.05)';
-      ctx.lineWidth = Math.max(1, ts * 0.02);
+      ctx.strokeStyle = parity ? 'rgba(254,249,235,0.10)' : 'rgba(167,243,208,0.06)';
+      ctx.lineWidth = Math.max(1, ts * 0.022);
       ctx.beginPath();
-      ctx.moveTo(x + ts * 0.12, y + ts * 0.82);
-      ctx.bezierCurveTo(x + ts * 0.35, y + ts * 0.55, x + ts * 0.65, y + ts * 0.48, x + ts * 0.88, y + ts * 0.18);
+      ctx.moveTo(x + ts * 0.1, y + ts * (0.78 + h * 0.12));
+      ctx.bezierCurveTo(x + ts * 0.36, y + ts * 0.52, x + ts * 0.64, y + ts * 0.45, x + ts * 0.9, y + ts * 0.14);
       ctx.stroke();
-      // Crisp grout border
-      ctx.strokeStyle = 'rgba(15,23,20,0.34)';
-      ctx.lineWidth = Math.max(1, ts * 0.024);
-      ctx.strokeRect(x + 0.5, y + 0.5, ts - 1, ts - 1);
-      ctx.fillStyle = 'rgba(255,255,255,0.035)';
-      ctx.fillRect(x + 2, y + 2, ts - 4, ts * 0.16);
-    } else if (wid === 4) {
-      // World 4: Extreme Expeditions brushed riveted steel deck
-      ctx.strokeStyle = 'rgba(10,18,30,0.45)';
+      ctx.fillStyle = 'rgba(255,255,255,0.045)';
+      ctx.fillRect(x + 2, y + 2, ts - 4, ts * 0.22);
+      ctx.strokeStyle = 'rgba(14,22,18,0.38)';
       ctx.lineWidth = Math.max(1, ts * 0.025);
       ctx.strokeRect(x + 0.5, y + 0.5, ts - 1, ts - 1);
-      // Brushed sheen
-      ctx.fillStyle = 'rgba(186,230,253,0.04)';
-      ctx.fillRect(x + 2, y + 2, ts - 4, ts * 0.35);
-      // Corner rivets
-      ctx.fillStyle = 'rgba(203,213,225,0.22)';
+    } else if (wid === 4) {
+      const sg = ctx.createLinearGradient(x, y, x + ts, y + ts);
+      sg.addColorStop(0, parity ? '#26374f' : '#1f2e43');
+      sg.addColorStop(1, parity ? '#1b293d' : '#162233');
+      ctx.fillStyle = sg;
+      ctx.fillRect(x, y, ts, ts);
+      ctx.strokeStyle = 'rgba(8,15,26,0.52)';
+      ctx.lineWidth = Math.max(1, ts * 0.026);
+      ctx.strokeRect(x + 0.5, y + 0.5, ts - 1, ts - 1);
+      ctx.fillStyle = 'rgba(186,230,253,0.05)';
+      ctx.fillRect(x + 2, y + 2, ts - 4, ts * 0.28);
+      ctx.fillStyle = 'rgba(226,232,240,0.26)';
       const r = Math.max(1.2, ts * 0.032);
-      const off = ts * 0.12;
+      const off = ts * 0.13;
       ctx.beginPath();
       ctx.arc(x + off, y + off, r, 0, Math.PI * 2);
       ctx.arc(x + ts - off, y + off, r, 0, Math.PI * 2);
       ctx.arc(x + off, y + ts - off, r, 0, Math.PI * 2);
       ctx.arc(x + ts - off, y + ts - off, r, 0, Math.PI * 2);
       ctx.fill();
-      // Diamond tread marks
-      ctx.strokeStyle = 'rgba(148,163,184,0.09)';
-      ctx.lineWidth = Math.max(1, ts * 0.02);
+      ctx.strokeStyle = 'rgba(148,163,184,0.11)';
+      ctx.lineWidth = Math.max(1, ts * 0.022);
       ctx.beginPath();
-      ctx.moveTo(x + ts * 0.35, y + ts * 0.44);
-      ctx.lineTo(x + ts * 0.45, y + ts * 0.54);
-      ctx.moveTo(x + ts * 0.65, y + ts * 0.44);
-      ctx.lineTo(x + ts * 0.55, y + ts * 0.54);
+      ctx.moveTo(x + ts * 0.34, y + ts * 0.44); ctx.lineTo(x + ts * 0.45, y + ts * 0.55);
+      ctx.moveTo(x + ts * 0.66, y + ts * 0.44); ctx.lineTo(x + ts * 0.55, y + ts * 0.55);
       ctx.stroke();
     } else {
-      // World 5: Neon Cyber-Kitchen obsidian hex / circuit tile
-      ctx.strokeStyle = 'rgba(139,92,246,0.16)';
+      ctx.fillStyle = parity ? '#1a1430' : '#130e24';
+      ctx.fillRect(x, y, ts, ts);
+      ctx.strokeStyle = 'rgba(139,92,246,0.20)';
       ctx.lineWidth = Math.max(1, ts * 0.02);
       ctx.strokeRect(x + 0.5, y + 0.5, ts - 1, ts - 1);
-      // Subtle geometric inlay
-      ctx.strokeStyle = parity ? 'rgba(34,211,238,0.10)' : 'rgba(192,132,252,0.09)';
+      ctx.strokeStyle = parity ? 'rgba(34,211,238,0.13)' : 'rgba(192,132,252,0.11)';
       ctx.beginPath();
-      ctx.moveTo(x + ts * 0.25, y + ts * 0.25);
-      ctx.lineTo(x + ts * 0.75, y + ts * 0.25);
+      ctx.moveTo(x + ts * 0.26, y + ts * 0.24);
+      ctx.lineTo(x + ts * 0.74, y + ts * 0.24);
       ctx.lineTo(x + ts * 0.88, y + ts * 0.5);
-      ctx.lineTo(x + ts * 0.75, y + ts * 0.75);
-      ctx.lineTo(x + ts * 0.25, y + ts * 0.75);
+      ctx.lineTo(x + ts * 0.74, y + ts * 0.76);
+      ctx.lineTo(x + ts * 0.26, y + ts * 0.76);
       ctx.lineTo(x + ts * 0.12, y + ts * 0.5);
       ctx.closePath();
       ctx.stroke();
-      if (parity) {
-        ctx.fillStyle = 'rgba(34,211,238,0.12)';
+      if (parity && h > 0.45) {
+        ctx.fillStyle = 'rgba(34,211,238,0.18)';
         ctx.fillRect(x + ts * 0.46, y + ts * 0.46, ts * 0.08, ts * 0.08);
       }
     }
   }
 
-  function drawWallTile(ctx, world, x, y, ts, hasFloorBelow) {
-    const frontH = hasFloorBelow ? ts * 0.32 : ts * 0.16;
+  function drawWallTile(ctx, world, x, y, ts, hasFloorBelow, gx, gy) {
+    const frontH = hasFloorBelow ? ts * 0.36 : ts * 0.18;
     const topH = ts - frontH;
-    // Extruded front face
-    ctx.fillStyle = world.wallFront;
+
+    const fg = ctx.createLinearGradient(x, y + topH, x, y + ts);
+    fg.addColorStop(0, world.wallFront);
+    fg.addColorStop(1, '#090b12');
+    ctx.fillStyle = fg;
     ctx.fillRect(x, y + topH, ts, frontH);
-    // Top cap
-    ctx.fillStyle = world.wallTop;
+
+    const tg = ctx.createLinearGradient(x, y, x, y + topH);
+    tg.addColorStop(0, world.wallTop);
+    tg.addColorStop(1, world.wallFront);
+    ctx.fillStyle = tg;
     ctx.fillRect(x, y, ts, topH);
-    // Subtle masonry / panel seam on front
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.fillRect(x, y + topH, ts, Math.max(1.5, ts * 0.04));
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.fillRect(x + 1, y + 1, ts - 2, Math.max(1.5, ts * 0.045));
-    // World accent trim strip on wall edge
+
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(x + 1, y + 1, ts - 2, Math.max(1.5, ts * 0.05));
+
     if (hasFloorBelow) {
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(x, y + topH, ts, Math.max(1.5, ts * 0.045));
       ctx.fillStyle = world.wallTrim;
-      ctx.globalAlpha = world.id === 5 ? 0.55 : 0.32;
-      ctx.fillRect(x + 1, y + topH - Math.max(2, ts * 0.045), ts - 2, Math.max(2, ts * 0.045));
+      ctx.globalAlpha = world.id === 5 ? 0.72 : 0.44;
+      ctx.fillRect(x + 1, y + topH - Math.max(2, ts * 0.055), ts - 2, Math.max(2, ts * 0.055));
       ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(x + 2, y + ts - Math.max(2, ts * 0.06), ts - 4, Math.max(1.5, ts * 0.04));
+      if (((gx + gy) % 3) === 0) {
+        ctx.fillStyle = world.accent;
+        ctx.globalAlpha = 0.55;
+        ctx.fillRect(x + ts * 0.34, y + topH + frontH * 0.32, ts * 0.32, Math.max(2, ts * 0.06));
+        ctx.globalAlpha = 1;
+      }
     }
-    ctx.strokeStyle = 'rgba(0,0,0,0.32)';
+
+    ctx.strokeStyle = 'rgba(0,0,0,0.42)';
     ctx.lineWidth = Math.max(1, ts * 0.02);
     ctx.strokeRect(x + 0.5, y + 0.5, ts - 1, ts - 1);
   }
@@ -900,19 +965,21 @@ window.NB = window.NB || {};
     physW: 0,
     physH: 0,
 
-    // Reusable offscreen caches (zero allocation inside render loop)
     staticCanvas: null,
     lightCanvas: null,
     vignetteCanvas: null,
     glows: null,
+    puffSprite: null,
+    sparkleSprite: null,
     itemSprites: Object.create(null),
     dishSprites: Object.create(null),
+    dishThumbs: Object.create(null),
     bakedSpriteSize: 0,
     bakedStaticSig: '',
+    bakedVigWorld: 0,
 
-    // Pre-formatted fonts updated ONLY on resize
     fonts: {
-      xs: '700 9px system-ui,sans-serif',
+      xs: '800 9px system-ui,sans-serif',
       sm: '800 10px system-ui,sans-serif',
       md: '800 12px system-ui,sans-serif',
       lg: '900 14px system-ui,sans-serif',
@@ -938,14 +1005,18 @@ window.NB = window.NB || {};
     ensureGlows() {
       if (this.glows) return;
       this.glows = {
-        warm: bakeGlow(255, 180, 70, 0.52),
-        fire: bakeGlow(255, 92, 24, 0.72),
-        cyan: bakeGlow(34, 211, 238, 0.62),
-        orange: bakeGlow(251, 146, 60, 0.62),
-        pink: bakeGlow(244, 114, 182, 0.55),
-        green: bakeGlow(16, 185, 129, 0.58),
-        gold: bakeGlow(251, 191, 36, 0.62)
+        warm: bakeGlow(255, 190, 92, 0.56),
+        fire: bakeGlow(255, 88, 22, 0.78),
+        cyan: bakeGlow(34, 211, 238, 0.65),
+        orange: bakeGlow(251, 146, 60, 0.65),
+        pink: bakeGlow(244, 114, 182, 0.60),
+        green: bakeGlow(16, 185, 129, 0.62),
+        gold: bakeGlow(251, 191, 36, 0.68),
+        purple: bakeGlow(168, 85, 247, 0.62),
+        white: bakeGlow(255, 250, 240, 0.52)
       };
+      this.puffSprite = bakeSoftPuff();
+      this.sparkleSprite = bakeSparkle();
     },
 
     invalidateSprites() {
@@ -960,6 +1031,22 @@ window.NB = window.NB || {};
       freeCanvas(this.vignetteCanvas); this.vignetteCanvas = null;
       this.invalidateSprites();
       this.bakedStaticSig = '';
+      this.bakedVigWorld = 0;
+    },
+
+    ensureVignette(worldId) {
+      if (this.vignetteCanvas && this.bakedVigWorld === worldId) return;
+      freeCanvas(this.vignetteCanvas);
+      this.vignetteCanvas = makeCanvas(this.cssW, this.cssH);
+      const vctx = this.vignetteCanvas.getContext('2d');
+      const cx = this.cssW * 0.5, cy = this.cssH * 0.48;
+      const vg = vctx.createRadialGradient(cx, cy, Math.min(this.cssW, this.cssH) * 0.34, cx, cy, Math.max(this.cssW, this.cssH) * 0.72);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(0.75, 'rgba(5,7,16,0.16)');
+      vg.addColorStop(1, worldId === 5 ? 'rgba(10,4,24,0.52)' : 'rgba(4,6,14,0.48)');
+      vctx.fillStyle = vg;
+      vctx.fillRect(0, 0, this.cssW, this.cssH);
+      this.bakedVigWorld = worldId;
     },
 
     updateMetrics(canvas, wrap, eng) {
@@ -989,30 +1076,22 @@ window.NB = window.NB || {};
       }
 
       if (changed || !this.vignetteCanvas) {
-        this.fonts.xs = `800 ${Math.max(8, Math.round(ts * 0.16))}px system-ui,sans-serif`;
-        this.fonts.sm = `800 ${Math.max(9, Math.round(ts * 0.19))}px system-ui,sans-serif`;
-        this.fonts.md = `800 ${Math.max(11, Math.round(ts * 0.23))}px system-ui,sans-serif`;
-        this.fonts.lg = `900 ${Math.max(13, Math.round(ts * 0.27))}px system-ui,sans-serif`;
-        this.fonts.popup = `900 ${Math.max(12, Math.round(ts * 0.25))}px system-ui,sans-serif`;
+        this.fonts.xs = `800 ${Math.max(8, Math.round(ts * 0.16))}px system-ui,-apple-system,sans-serif`;
+        this.fonts.sm = `800 ${Math.max(9, Math.round(ts * 0.19))}px system-ui,-apple-system,sans-serif`;
+        this.fonts.md = `800 ${Math.max(11, Math.round(ts * 0.23))}px system-ui,-apple-system,sans-serif`;
+        this.fonts.lg = `900 ${Math.max(13, Math.round(ts * 0.27))}px system-ui,-apple-system,sans-serif`;
+        this.fonts.popup = `900 ${Math.max(12, Math.round(ts * 0.26))}px system-ui,-apple-system,sans-serif`;
 
-        // Pre-bake vignette canvas (1 drawImage blit in render loop)
-        freeCanvas(this.vignetteCanvas);
-        this.vignetteCanvas = makeCanvas(cssW, cssH);
-        const vctx = this.vignetteCanvas.getContext('2d');
-        const vg = vctx.createRadialGradient(cssW * 0.5, cssH * 0.5, Math.min(cssW, cssH) * 0.36, cssW * 0.5, cssH * 0.5, Math.max(cssW, cssH) * 0.68);
-        vg.addColorStop(0, 'rgba(0,0,0,0)');
-        vg.addColorStop(1, 'rgba(4,6,14,0.38)');
-        vctx.fillStyle = vg;
-        vctx.fillRect(0, 0, cssW, cssH);
+        this.bakedVigWorld = 0;
+        this.ensureVignette(eng.lvl.world);
 
-        // Allocate reusable blackout/light mask canvas
         freeCanvas(this.lightCanvas);
         this.lightCanvas = makeCanvas(cssW, cssH);
 
         this.bakedStaticSig = '';
       }
 
-      const targetSpriteSz = Math.max(36, Math.round(ts * this.preset.spriteScale));
+      const targetSpriteSz = Math.max(44, Math.round(ts * this.preset.spriteScale));
       if (Math.abs(targetSpriteSz - this.bakedSpriteSize) >= 4) {
         this.bakeSprites(targetSpriteSz);
       }
@@ -1023,16 +1102,13 @@ window.NB = window.NB || {};
       this.invalidateSprites();
       this.bakedSpriteSize = sz;
       const ings = window.NB.INGREDIENTS;
-      const states = ['raw', 'chopped', 'pan', 'fryer', 'pot', 'oven', 'steamer', 'rice', 'mixed'];
+      const states = ['raw', 'chopped', 'pan', 'fryer', 'rice'];
       for (const id in ings) {
         for (let i = 0; i < states.length; i++) {
           const st = states[i];
-          // Bake only relevant states to keep memory tiny & crisp
-          if (st === 'raw' || st === 'chopped' || st === 'pan' || st === 'fryer' || st === 'rice') {
-            const c = makeCanvas(sz, sz);
-            drawItemArt(c.getContext('2d'), id, st, sz);
-            this.itemSprites[id + ':' + st] = c;
-          }
+          const c = makeCanvas(sz, sz);
+          drawItemArt(c.getContext('2d'), id, st, sz);
+          this.itemSprites[id + ':' + st] = c;
         }
       }
       const recs = window.NB.RECIPES;
@@ -1041,6 +1117,22 @@ window.NB = window.NB || {};
         drawPlatedDishArt(c.getContext('2d'), did, sz);
         this.dishSprites[did] = c;
       }
+    },
+
+    getDishThumb(did) {
+      if (this.dishThumbs[did]) return this.dishThumbs[did];
+      const c = makeCanvas(64, 64);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.arc(32, 35, 25, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(32, 32, 25, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
+      drawPlatedDishArt(ctx, did, 64);
+      const url = c.toDataURL();
+      freeCanvas(c);
+      this.dishThumbs[did] = url;
+      return url;
     },
 
     getItemSprite(id, state) {
@@ -1059,58 +1151,90 @@ window.NB = window.NB || {};
       sctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
       const ts = this.ts;
-      const world = window.NB.WORLDS[eng.lvl.world - 1];
+      const world = window.NB.WORLDS[eng.lvl.world - 1] || window.NB.WORLDS[0];
 
-      // 1. Floor tiles
       for (let y = 0; y < eng.H; y++) {
         for (let x = 0; x < eng.W; x++) {
-          drawFloorTile(sctx, world, x * ts, y * ts, ts, (x + y) & 1);
+          drawFloorTile(sctx, world, x * ts, y * ts, ts, (x + y) & 1, x, y);
         }
       }
 
-      // 2. Baked Ambient Occlusion & Directional Wall/Station Shadows on floor
       const soft = this.preset.shadows === 'soft';
       for (let y = 0; y < eng.H; y++) {
         for (let x = 0; x < eng.W; x++) {
-          const t = eng.tiles[y][x];
-          if (t === '#' || eng.stations[x + ',' + y]) {
-            if (y + 1 < eng.H && eng.tiles[y + 1][x] !== '#' && !eng.stations[x + ',' + (y + 1)]) {
-              const g = sctx.createLinearGradient(0, (y + 1) * ts, 0, (y + 1) * ts + ts * (soft ? 0.34 : 0.16));
-              g.addColorStop(0, soft ? 'rgba(0,0,0,0.42)' : 'rgba(0,0,0,0.28)');
-              g.addColorStop(1, 'rgba(0,0,0,0)');
-              sctx.fillStyle = g;
-              sctx.fillRect(x * ts, (y + 1) * ts, ts, ts * (soft ? 0.34 : 0.16));
-            }
-            if (soft && x + 1 < eng.W && eng.tiles[y][x + 1] !== '#' && !eng.stations[(x + 1) + ',' + y]) {
-              const g2 = sctx.createLinearGradient((x + 1) * ts, 0, (x + 1) * ts + ts * 0.22, 0);
-              g2.addColorStop(0, 'rgba(0,0,0,0.24)');
-              g2.addColorStop(1, 'rgba(0,0,0,0)');
-              sctx.fillStyle = g2;
-              sctx.fillRect((x + 1) * ts, y * ts, ts * 0.22, ts);
-            }
+          const isBlock = (eng.tiles[y][x] === '#' || !!eng.stations[x + ',' + y]);
+          if (!isBlock) continue;
+
+          if (y + 1 < eng.H && eng.tiles[y + 1][x] !== '#' && !eng.stations[x + ',' + (y + 1)]) {
+            const shH = ts * (soft ? 0.42 : 0.18);
+            const g = sctx.createLinearGradient(0, (y + 1) * ts, 0, (y + 1) * ts + shH);
+            g.addColorStop(0, soft ? 'rgba(0,0,0,0.52)' : 'rgba(0,0,0,0.32)');
+            g.addColorStop(0.45, soft ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.08)');
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            sctx.fillStyle = g;
+            sctx.fillRect(x * ts, (y + 1) * ts, ts, shH);
+          }
+          if (soft && x + 1 < eng.W && eng.tiles[y][x + 1] !== '#' && !eng.stations[(x + 1) + ',' + y]) {
+            const shW = ts * 0.28;
+            const g2 = sctx.createLinearGradient((x + 1) * ts, 0, (x + 1) * ts + shW, 0);
+            g2.addColorStop(0, 'rgba(0,0,0,0.32)');
+            g2.addColorStop(1, 'rgba(0,0,0,0)');
+            sctx.fillStyle = g2;
+            sctx.fillRect((x + 1) * ts, y * ts, shW, ts);
+          }
+          if (soft && x - 1 >= 0 && eng.tiles[y][x - 1] !== '#' && !eng.stations[(x - 1) + ',' + y]) {
+            const g3 = sctx.createLinearGradient(x * ts, 0, x * ts - ts * 0.12, 0);
+            g3.addColorStop(0, 'rgba(0,0,0,0.22)');
+            g3.addColorStop(1, 'rgba(0,0,0,0)');
+            sctx.fillStyle = g3;
+            sctx.fillRect(x * ts - ts * 0.12, y * ts, ts * 0.12, ts);
           }
         }
       }
 
-      // 3. 2.5D Perimeter & Interior Walls
       for (let y = 0; y < eng.H; y++) {
         for (let x = 0; x < eng.W; x++) {
           if (eng.tiles[y][x] === '#') {
             const hasFloorBelow = (y + 1 < eng.H && eng.tiles[y + 1][x] !== '#');
-            drawWallTile(sctx, world, x * ts, y * ts, ts, hasFloorBelow);
+            drawWallTile(sctx, world, x * ts, y * ts, ts, hasFloorBelow, x, y);
           }
         }
       }
 
-      // 4. Subtle overhead floor specular band (Medium+)
       if (this.preset.floorSpecular) {
-        const fg = sctx.createRadialGradient(this.cssW * 0.5, this.cssH * 0.42, ts * 1.5, this.cssW * 0.5, this.cssH * 0.5, Math.max(this.cssW, this.cssH) * 0.72);
-        fg.addColorStop(0, world.id === 5 ? 'rgba(139,92,246,0.08)' : 'rgba(255,244,214,0.075)');
-        fg.addColorStop(1, 'rgba(0,0,0,0.16)');
+        sctx.save();
+        const pools = [
+          [this.cssW * 0.28, this.cssH * 0.42, Math.min(this.cssW, this.cssH) * 0.44],
+          [this.cssW * 0.72, this.cssH * 0.48, Math.min(this.cssW, this.cssH) * 0.44]
+        ];
+        const colA = world.id === 1 ? 'rgba(255,222,155,0.11)'
+          : world.id === 2 ? 'rgba(244,114,182,0.085)'
+          : world.id === 3 ? 'rgba(255,244,205,0.10)'
+          : world.id === 4 ? 'rgba(125,211,252,0.095)'
+          : 'rgba(168,85,247,0.12)';
+        const colB = world.id === 2 ? 'rgba(34,211,238,0.09)'
+          : world.id === 5 ? 'rgba(34,211,238,0.11)'
+          : colA;
+
+        sctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < pools.length; i++) {
+          const [px, py, pr] = pools[i];
+          const pg = sctx.createRadialGradient(px, py, ts * 0.4, px, py, pr);
+          pg.addColorStop(0, i === 0 ? colA : colB);
+          pg.addColorStop(1, 'rgba(0,0,0,0)');
+          sctx.fillStyle = pg;
+          sctx.fillRect(0, 0, this.cssW, this.cssH);
+        }
+        sctx.restore();
+
+        const fg = sctx.createRadialGradient(this.cssW * 0.5, this.cssH * 0.46, ts * 2, this.cssW * 0.5, this.cssH * 0.5, Math.max(this.cssW, this.cssH) * 0.74);
+        fg.addColorStop(0, 'rgba(0,0,0,0)');
+        fg.addColorStop(1, 'rgba(0,0,0,0.22)');
         sctx.fillStyle = fg;
         sctx.fillRect(0, 0, this.cssW, this.cssH);
       }
 
+      this.ensureVignette(world.id);
       this.bakedStaticSig = sig;
     }
   };

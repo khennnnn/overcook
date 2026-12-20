@@ -1,9 +1,10 @@
 (() => {
   "use strict";
-  const { WORLDS, LEVELS, RECIPES, INGREDIENTS, GameEngine, renderGame, SFX, NET } = window.NB;
+  const { WORLDS, LEVELS, RECIPES, INGREDIENTS, GameEngine, renderGame, GFX, SFX, NET } = window.NB;
 
   const SAVE_KEY = 'neon_bistro_stars_v1';
-  let savedStars = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+  let savedStars = {};
+  try { savedStars = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (e) {}
   let unlockAll = false;
   let selectedWorld = 1;
   let selectedLevelId = 1;
@@ -12,35 +13,86 @@
   let rafId = null;
   let lastTs = 0;
   let hudAccum = 0;
+  let perfVisible = false;
+  let perfAccum = 0;
+  let perfFrames = 0;
+  let fpsSmooth = 60;
+  let frameMsSmooth = 16.6;
+  let lastOrderSig = '';
+
+  let p1WorkRepeat = 0;
+  let p2WorkRepeat = 0;
 
   const keys = {};
   const edge = {};
 
+  function syncQualityUI() {
+    if (!GFX) return;
+    const q = GFX.quality;
+    document.querySelectorAll('.quality-sync').forEach(sel => { sel.value = q; });
+    const cyc = document.getElementById('btnQualityCycle');
+    if (cyc) cyc.textContent = '✨ ' + GFX.preset.label;
+    document.querySelectorAll('.q-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.q === q);
+    });
+  }
+
+  function applyQuality(q) {
+    if (!GFX) return;
+    GFX.setQuality(q);
+    syncQualityUI();
+  }
+
+  function togglePerfOverlay() {
+    perfVisible = !perfVisible;
+    const el = document.getElementById('perfOverlay');
+    if (el) el.style.display = perfVisible ? 'block' : 'none';
+  }
+
   window.addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT') return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
     const k = e.code;
+    if (k === 'F3') {
+      e.preventDefault();
+      togglePerfOverlay();
+      return;
+    }
     if (!keys[k]) edge[k] = true;
     keys[k] = true;
+
     if (k === 'Tab' && engine && engine.mode === 'solo') {
       e.preventDefault();
-      engine.activeSoloIdx = 1 - engine.activeSoloIdx;
+      engine.activeSolo = 1 - engine.activeSolo;
       SFX.pick();
     }
-    if (k === 'Escape' && engine && !engine.finished) togglePause();
+    if (k === 'Escape' && engine && !engine.finished) {
+      togglePause();
+    }
     if (engine && ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'].includes(k)) {
       const code = Number(k.replace('Digit', ''));
-      const pid = engine.mode === 'online_guest' ? 1 : (engine.mode === 'solo' ? engine.activeSoloIdx : 0);
-      engine.triggerEmote(pid, code);
+      const pid = engine.mode === 'online_guest' ? 1 : (engine.mode === 'solo' ? engine.activeSolo : 0);
+      engine.actionEmote(pid, code);
       NET.send({ t: 'emote', pid, code });
     }
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k) && engine) e.preventDefault();
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k) && engine) {
+      e.preventDefault();
+    }
   });
 
   window.addEventListener('keyup', e => { keys[e.code] = false; });
 
+  window.addEventListener('resize', () => {
+    if (engine && GFX) {
+      const canvas = document.getElementById('gameCanvas');
+      const wrap = document.getElementById('canvasWrap');
+      GFX.updateMetrics(canvas, wrap, engine);
+    }
+  });
+
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
   }
 
   function maxUnlockedLevel() {
@@ -77,7 +129,7 @@
     },
     onStartGame: lvl => startGame(lvl, 'online_guest'),
     onSnapshot: snap => { if (engine) engine.applySnapshot(snap); },
-    onEmote: (pid, code) => { if (engine) engine.triggerEmote(pid, code); }
+    onEmote: (pid, code) => { if (engine) engine.actionEmote(pid, code); }
   };
 
   function openLobby(mode) {
@@ -92,6 +144,7 @@
     document.getElementById('roomCodeDisplay').textContent = NET.roomCode || '------';
     document.getElementById('btnStartLevel').disabled = mode === 'online_guest';
     document.getElementById('btnStartLevel').textContent = mode === 'online_guest' ? '⏳ Chờ Host bắt đầu...' : '▶ BẮT ĐẦU NẤU!';
+    syncQualityUI();
     renderWorldAndLevels();
   }
 
@@ -102,6 +155,7 @@
       const b = document.createElement('button');
       b.className = 'world-tab' + (w.id === selectedWorld ? ' active' : '');
       b.textContent = w.name;
+      b.style.setProperty('--w-accent', w.accent);
       b.onclick = () => { selectedWorld = w.id; renderWorldAndLevels(); };
       tabs.appendChild(b);
     });
@@ -119,8 +173,8 @@
           <b class="amber">Màn ${l.id}</b>
           <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>
         </div>
-        <div style="font-weight:800;font-size:13px;margin:4px 0">${l.name}</div>
-        <div style="font-size:11px;color:#94a3b8">${l.dishes.length} món · ${l.dur}s</div>
+        <div class="lvl-name">${l.name}</div>
+        <div class="lvl-meta">${l.dishes.length} món · ${l.dur}s</div>
       `;
       div.onclick = () => {
         if (locked || currentMode === 'online_guest') return;
@@ -140,16 +194,26 @@
 
   function startGame(levelId, mode) {
     selectedLevelId = levelId;
-    engine = new GameEngine(levelId, mode);
+    const lvlObj = LEVELS.find(l => l.id === levelId) || LEVELS[0];
+    const isHost = (mode !== 'online_guest');
+    engine = new GameEngine(lvlObj, mode, isHost);
+    lastOrderSig = '';
+    p1WorkRepeat = 0;
+    p2WorkRepeat = 0;
+
     document.getElementById('pauseModal').classList.remove('active');
     document.getElementById('resultModal').classList.remove('active');
     document.getElementById('inGamePing').style.display = (mode === 'online_host' || mode === 'online_guest') ? 'inline-flex' : 'none';
-    document.getElementById('soloHint').textContent = mode === 'solo' ? '[SOLO: Nhấn TAB đổi giữa P1 & P2]' : '';
-    document.getElementById('hudLvlLabel').textContent = `Màn ${levelId}`;
+    document.getElementById('soloHint').textContent = mode === 'solo' ? '[SOLO: Nhấn TAB đổi P1 ↔ P2]' : '';
+    document.getElementById('hudLvlLabel').textContent = `Màn ${lvlObj.id}`;
     document.getElementById('pauseRecipeGuide').innerHTML =
-      `<b>Màn ${levelId}: ${engine.level.name}</b><br/>` +
-      engine.level.dishes.map(d => `• <b>${RECIPES[d].name}:</b> ${RECIPES[d].hint}`).join('<br/>');
+      `<b>Màn ${lvlObj.id}: ${lvlObj.name}</b><br/>` +
+      lvlObj.dishes.map(d => `• <b>${RECIPES[d].name}:</b> ${RECIPES[d].hint}`).join('<br/>');
+
     showScreen('gameScreen');
+    syncQualityUI();
+    updateHud();
+
     lastTs = performance.now();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(gameLoop);
@@ -173,10 +237,37 @@
     };
   }
 
+  function dispatchPlayerActions(pid, inp, dt, isSlot0) {
+    if (!inp) return;
+    engine.inputs[pid].mx = inp.dx || 0;
+    engine.inputs[pid].my = inp.dy || 0;
+    if (inp.pick) engine.actionInteract(pid);
+    if (inp.dash) engine.actionDash(pid);
+    if (inp.toss) engine.actionThrow(pid);
+
+    if (inp.actJust) {
+      engine.actionWork(pid);
+      if (isSlot0) p1WorkRepeat = 0.22; else p2WorkRepeat = 0.22;
+    } else if (inp.act) {
+      if (isSlot0) {
+        p1WorkRepeat -= dt;
+        if (p1WorkRepeat <= 0) { engine.actionWork(pid); p1WorkRepeat = 0.22; }
+      } else {
+        p2WorkRepeat -= dt;
+        if (p2WorkRepeat <= 0) { engine.actionWork(pid); p2WorkRepeat = 0.22; }
+      }
+    } else {
+      if (isSlot0) p1WorkRepeat = 0; else p2WorkRepeat = 0;
+    }
+  }
+
   function gameLoop(ts) {
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    const rawDt = Math.max(0.001, (ts - lastTs) / 1000);
+    const dt = Math.min(0.05, rawDt);
     lastTs = ts;
     if (!engine) return;
+
+    const frameStart = performance.now();
 
     if (engine.mode === 'online_guest') {
       const a = readP1(), b = readP2();
@@ -189,18 +280,26 @@
         }
       });
     } else {
-      let inps;
       if (engine.mode === 'solo') {
         const p1 = readP1();
-        inps = engine.activeSoloIdx === 0 ? [p1, { dx: 0, dy: 0 }] : [{ dx: 0, dy: 0 }, p1];
+        const active = engine.activeSolo;
+        const idle = 1 - active;
+        engine.inputs[idle].mx = 0;
+        engine.inputs[idle].my = 0;
+        dispatchPlayerActions(active, p1, dt, true);
       } else if (engine.mode === 'local') {
-        inps = [readP1(), readP2()];
+        dispatchPlayerActions(0, readP1(), dt, true);
+        dispatchPlayerActions(1, readP2(), dt, false);
       } else {
+        dispatchPlayerActions(0, readP1(), dt, true);
         const gi = { ...NET.guestInput };
-        NET.guestInput.pick = false; NET.guestInput.actJust = false; NET.guestInput.dash = false; NET.guestInput.toss = false;
-        inps = [readP1(), gi];
+        NET.guestInput.pick = false;
+        NET.guestInput.actJust = false;
+        NET.guestInput.dash = false;
+        NET.guestInput.toss = false;
+        dispatchPlayerActions(1, gi, dt, false);
       }
-      engine.step(dt, inps);
+      engine.update(dt);
       if (engine.mode === 'online_host' && ts - NET.lastSync > 40) {
         NET.lastSync = ts;
         NET.send({ t: 'snap', s: engine.getSnapshot() });
@@ -212,67 +311,126 @@
     const canvas = document.getElementById('gameCanvas');
     renderGame(canvas.getContext('2d'), engine, canvas);
 
+    const frameWorkMs = performance.now() - frameStart;
+    perfFrames++;
+    perfAccum += rawDt;
+    frameMsSmooth = frameMsSmooth * 0.9 + frameWorkMs * 0.1;
+    if (perfAccum >= 0.4) {
+      fpsSmooth = Math.round(perfFrames / perfAccum);
+      perfFrames = 0;
+      perfAccum = 0;
+      if (perfVisible) updatePerfOverlay();
+    }
+
     hudAccum += dt;
-    if (hudAccum >= 0.1) { hudAccum = 0; updateHud(); }
+    if (hudAccum >= 0.08) { hudAccum = 0; updateHud(); }
 
     if (engine.finished) { showResults(); return; }
     rafId = requestAnimationFrame(gameLoop);
   }
 
+  function updatePerfOverlay() {
+    const el = document.getElementById('perfOverlay');
+    if (!el || !engine || !GFX) return;
+    const st = renderGame.stats || { drawCalls: 0, activeLights: 0 };
+    el.innerHTML =
+      `<div style="color:#22d3ee;font-weight:800">⚡ ENGINE TELEMETRY (F3)</div>` +
+      `FPS: <b style="color:${fpsSmooth >= 55 ? '#4ade80' : '#fbbf24'}">${fpsSmooth}</b> · Frame: <b>${frameMsSmooth.toFixed(2)} ms</b><br/>` +
+      `Quality: <b style="color:#fbbf24">${GFX.preset.label}</b> · DPR: <b>${GFX.dpr.toFixed(2)}x</b><br/>` +
+      `Canvas: <b>${GFX.physW}×${GFX.physH}</b> (Tile ${GFX.ts}px)<br/>` +
+      `Draw Calls: <b>${st.drawCalls}</b> · Lights: <b>${st.activeLights}</b> · FX: <b>${engine.activeParticleCount}</b>`;
+  }
+
   function updateHud() {
     if (!engine) return;
     document.getElementById('hudScore').textContent = engine.score;
-    document.getElementById('hudCombo').textContent = 'x' + engine.combo;
+    document.getElementById('hudCombo').textContent = 'x' + Math.max(1, engine.combo);
     const sec = Math.ceil(engine.timeLeft);
     const timeEl = document.getElementById('hudTime');
     timeEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-    timeEl.style.color = sec <= 25 ? '#ef4444' : '#f8fafc';
+    timeEl.style.color = sec <= 25 ? '#f87171' : '#f8fafc';
 
-    const st = engine.level.stars;
+    const st = engine.lvl.stars;
     const curStars = engine.score >= st[2] ? 3 : engine.score >= st[1] ? 2 : engine.score >= st[0] ? 1 : 0;
     document.getElementById('hudStarsPreview').textContent = '★'.repeat(curStars) + '☆'.repeat(3 - curStars);
 
     const bnr = document.getElementById('bannerMsg');
-    if (engine.bannerT > 0 && engine.banner) { bnr.textContent = engine.banner; bnr.style.display = 'block'; }
-    else bnr.style.display = 'none';
+    if (engine.bannerTimer > 0 && engine.banner) {
+      bnr.textContent = engine.banner;
+      bnr.style.display = 'block';
+    } else {
+      bnr.style.display = 'none';
+    }
 
     const bar = document.getElementById('ordersBar');
-    bar.innerHTML = engine.orders.map(o => {
-      const rec = RECIPES[o.dishId];
-      const pct = Math.max(0, Math.min(100, (o.time / o.maxTime) * 100));
-      const col = pct > 50 ? '#10b981' : pct > 25 ? '#f59e0b' : '#ef4444';
-      const ings = rec.crates.map(c => `<span class="ing-chip" style="background:${INGREDIENTS[c].color}">${INGREDIENTS[c].short}</span>`).join('');
-      return `<div class="order-card ${o.vip ? 'vip' : ''}">
-        <div class="order-title">${o.vip ? '⭐ ' : ''}${rec.name}</div>
-        <div class="order-ings">${ings}</div>
-        <div class="order-timer"><div class="order-timer-fill" style="width:${pct}%;background:${col}"></div></div>
-      </div>`;
-    }).join('');
+    const sig = engine.orders.map(o => o.uid).join(',');
+    if (sig !== lastOrderSig) {
+      lastOrderSig = sig;
+      bar.innerHTML = engine.orders.map(o => {
+        const rec = RECIPES[o.dishId];
+        const thumb = GFX ? GFX.getDishThumb(o.dishId) : '';
+        const ings = rec.crates.map(c =>
+          `<span class="ing-chip" style="background:${INGREDIENTS[c].color}">${INGREDIENTS[c].short}</span>`
+        ).join('');
+        return `<div class="order-card ${o.vip ? 'vip' : ''}" data-uid="${o.uid}">
+          <div class="order-head">
+            ${thumb ? `<img class="order-thumb" src="${thumb}" alt="${rec.name}" />` : ''}
+            <div class="order-meta">
+              <div class="order-title">${o.vip ? '👑 ' : ''}${rec.name}</div>
+              <div class="order-ings">${ings}</div>
+            </div>
+          </div>
+          <div class="order-timer"><div class="order-timer-fill" id="ot_${o.uid}"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    for (let i = 0; i < engine.orders.length; i++) {
+      const o = engine.orders[i];
+      const fill = document.getElementById('ot_' + o.uid);
+      if (!fill) continue;
+      const pct = Math.max(0, Math.min(1, o.time / Math.max(1, o.maxTime)));
+      const col = pct > 0.5 ? '#10b981' : pct > 0.25 ? '#f59e0b' : '#ef4444';
+      fill.style.transform = `scaleX(${pct})`;
+      fill.style.background = col;
+    }
   }
 
   function togglePause() {
     if (!engine) return;
     engine.paused = !engine.paused;
     document.getElementById('pauseModal').classList.toggle('active', engine.paused);
+    syncQualityUI();
   }
 
   function showResults() {
-    const st = engine.level.stars;
+    const st = engine.lvl.stars;
     const stars = engine.score >= st[2] ? 3 : engine.score >= st[1] ? 2 : engine.score >= st[0] ? 1 : 0;
-    if (stars > (savedStars[engine.level.id] || 0)) {
-      savedStars[engine.level.id] = stars;
-      localStorage.setItem(SAVE_KEY, JSON.stringify(savedStars));
+    if (stars > (savedStars[engine.lvl.id] || 0)) {
+      savedStars[engine.lvl.id] = stars;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(savedStars)); } catch (e) {}
     }
     document.getElementById('resTitle').textContent =
-      stars > 0 ? (engine.level.id === 25 && stars === 3 ? '🏆 IRON CHEF VÔ ĐỊCH!' : '🎉 HOÀN THÀNH MÀN!') : '⏰ HẾT GIỜ — THỬ LẠI NHÉ!';
+      stars > 0 ? (engine.lvl.id === 25 && stars === 3 ? '🏆 IRON CHEF VÔ ĐỊCH!' : '🎉 HOÀN THÀNH MÀN!') : '⏰ HẾT GIỜ — THỬ LẠI NHÉ!';
     document.getElementById('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     document.getElementById('resScore').textContent = engine.score + ' điểm';
     document.getElementById('resDetails').innerHTML =
-      `Món giao thành công: <b>${engine.served}</b> · Tiền Tip: <b>+${engine.tips}</b> · Đơn quá hạn: <b>${engine.failed}</b><br/>` +
-      `Mốc sao Màn ${engine.level.id}: ★ ${st[0]} · ★★ ${st[1]} · ★★★ ${st[2]}`;
-    document.getElementById('btnResNext').style.display = (engine.level.id < 25 && currentMode !== 'online_guest') ? 'inline-flex' : 'none';
+      `Món giao thành công: <b>${engine.servedCount}</b> · Đơn quá hạn: <b>${engine.failedCount}</b><br/>` +
+      `Mốc sao Màn ${engine.lvl.id}: ★ ${st[0]} · ★★ ${st[1]} · ★★★ ${st[2]}`;
+    document.getElementById('btnResNext').style.display = (engine.lvl.id < 25 && currentMode !== 'online_guest') ? 'inline-flex' : 'none';
     document.getElementById('resultModal').classList.add('active');
   }
+
+  document.querySelectorAll('.quality-sync').forEach(sel => {
+    sel.addEventListener('change', () => applyQuality(sel.value));
+  });
+  document.querySelectorAll('.q-btn').forEach(b => {
+    b.addEventListener('click', () => applyQuality(b.dataset.q));
+  });
+  const btnQCycle = document.getElementById('btnQualityCycle');
+  if (btnQCycle) btnQCycle.onclick = () => { GFX.cycleQuality(); syncQualityUI(); };
+  const btnPerf = document.getElementById('btnPerfToggle');
+  if (btnPerf) btnPerf.onclick = togglePerfOverlay;
 
   document.getElementById('btnCreateRoom').onclick = () => {
     const st = document.getElementById('netStatusHome');
@@ -341,17 +499,19 @@
   };
   document.getElementById('btnMute').onclick = () => {
     SFX.muted = !SFX.muted;
-    document.getElementById('btnMute').textContent = SFX.muted ? '🔇 Tắt tiếng' : '🔊 Âm thanh';
+    document.getElementById('btnMute').textContent = SFX.muted ? '🔇' : '🔊';
   };
   document.querySelectorAll('.emote-btn').forEach(b => {
     b.onclick = () => {
       if (!engine) return;
       const code = Number(b.dataset.em);
-      const pid = engine.mode === 'online_guest' ? 1 : (engine.mode === 'solo' ? engine.activeSoloIdx : 0);
-      engine.triggerEmote(pid, code);
+      const pid = engine.mode === 'online_guest' ? 1 : (engine.mode === 'solo' ? engine.activeSolo : 0);
+      engine.actionEmote(pid, code);
       NET.send({ t: 'emote', pid, code });
     };
   });
+
+  syncQualityUI();
 
   const params = new URLSearchParams(location.search);
   if (params.get('room')) {
