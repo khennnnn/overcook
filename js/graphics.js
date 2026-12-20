@@ -146,6 +146,121 @@ window.NB = window.NB || {};
     return c;
   }
 
+  function bakeBlackoutMask(sz, innerRatio, midStop, midAlpha, coreAlpha) {
+    const c = makeCanvas(sz, sz);
+    const ctx = c.getContext('2d');
+    if (!ctx) return c;
+    const h = sz * 0.5;
+    const g = ctx.createRadialGradient(h, h, h * innerRatio, h, h, h);
+    g.addColorStop(0, `rgba(0,0,0,${coreAlpha})`);
+    if (midStop > 0) g.addColorStop(midStop, `rgba(0,0,0,${midAlpha})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, sz, sz);
+    return c;
+  }
+
+  function stationColorBucket(ch) {
+    if (ch === 'S') return 'S';
+    if (ch === 'T') return 'T';
+    if (ch === 'K') return 'K';
+    if (ch === 'V') return 'V';
+    if ('OAYIMW'.indexOf(ch) >= 0) return 'M';
+    return 'D';
+  }
+
+  function bakeStationBase(world, bucket, ts) {
+    const c = makeCanvas(ts, ts);
+    const ctx = c.getContext('2d');
+    if (!ctx) return c;
+    const frontH = ts * 0.28;
+    const topH = ts - frontH;
+    const cx = ts * 0.5;
+
+    let topCol = world.counterTop;
+    let edgeCol = world.counterEdge;
+    let frontCol = world.counterFront;
+    if (bucket === 'S') { topCol = '#065f46'; edgeCol = '#10b981'; frontCol = '#022c22'; }
+    else if (bucket === 'T') { topCol = '#450a0a'; edgeCol = '#991b1b'; frontCol = '#2a0606'; }
+    else if (bucket === 'K') { topCol = '#64748b'; edgeCol = '#94a3b8'; frontCol = '#1e293b'; }
+    else if (bucket === 'V') { topCol = '#7c2d12'; edgeCol = '#b45309'; frontCol = '#431407'; }
+    else if (bucket === 'M') { topCol = '#475569'; edgeCol = '#64748b'; frontCol = '#1e293b'; }
+
+    ctx.fillStyle = frontCol;
+    ctx.fillRect(1, topH - 1, ts - 2, frontH);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(4, topH + 3, ts - 8, frontH - 6);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(cx - ts * 0.14, topH + frontH * 0.42, ts * 0.28, Math.max(1.5, ts * 0.04));
+
+    ctx.fillStyle = edgeCol;
+    ctx.fillRect(1, topH - Math.max(3, ts * 0.08), ts - 2, Math.max(3, ts * 0.08));
+
+    const tg = ctx.createLinearGradient(0, 0, 0, topH);
+    tg.addColorStop(0, topCol);
+    tg.addColorStop(1, edgeCol);
+    ctx.fillStyle = tg;
+    ctx.fillRect(1, 1, ts - 2, topH - Math.max(2, ts * 0.06));
+
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(2, 1.5, ts - 4, Math.max(1.5, ts * 0.045));
+    ctx.strokeStyle = 'rgba(6, 9, 18, 0.58)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, ts - 1, ts - 1);
+    return c;
+  }
+
+  function bakeTileBase(world, key, ts) {
+    const c = makeCanvas(ts, ts);
+    const ctx = c.getContext('2d');
+    if (!ctx) return c;
+    if (key === '~' || key === '~e') {
+      const wg = ctx.createLinearGradient(0, 0, 0, ts);
+      if (world.id === 5) {
+        wg.addColorStop(0, '#0f0724');
+        wg.addColorStop(1, '#1e1042');
+      } else {
+        wg.addColorStop(0, '#0c2d48');
+        wg.addColorStop(1, '#081f33');
+      }
+      ctx.fillStyle = wg;
+      ctx.fillRect(0, 0, ts, ts);
+      if (key === '~e') {
+        const es = ctx.createLinearGradient(0, 0, 0, ts * 0.28);
+        es.addColorStop(0, 'rgba(0,0,0,0.65)');
+        es.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = es;
+        ctx.fillRect(0, 0, ts, ts * 0.28);
+      }
+    } else if (key === '=') {
+      const bg = ctx.createLinearGradient(0, 0, ts, 0);
+      bg.addColorStop(0, '#475569');
+      bg.addColorStop(0.5, '#64748b');
+      bg.addColorStop(1, '#334155');
+      ctx.fillStyle = bg;
+      ctx.fillRect(1, 1, ts - 2, ts - 2);
+      ctx.fillStyle = 'rgba(15,23,42,0.34)';
+      for (let i = 1; i <= 3; i++) {
+        ctx.fillRect(4, (ts * i) * 0.25, ts - 8, 2);
+      }
+    } else if (key === 'o') {
+      const h = ts * 0.5;
+      const og = ctx.createRadialGradient(h, h, 2, h, h, ts * 0.62);
+      if (world.id === 5) {
+        og.addColorStop(0, 'rgba(125,211,252,0.32)');
+        og.addColorStop(0.7, 'rgba(56,189,248,0.16)');
+        og.addColorStop(1, 'rgba(14,165,233,0.04)');
+      } else {
+        og.addColorStop(0, 'rgba(250,204,21,0.27)');
+        og.addColorStop(0.65, 'rgba(161,98,7,0.22)');
+        og.addColorStop(1, 'rgba(15,23,42,0.08)');
+      }
+      ctx.fillStyle = og;
+      ctx.fillRect(0, 0, ts, ts);
+    }
+    return c;
+  }
+
   function tileHash(x, y) {
     let n = (x * 374761393 + y * 668265263) ^ 0x5bf03635;
     n = (n ^ (n >>> 13)) * 1274126177;
@@ -1132,8 +1247,14 @@ window.NB = window.NB || {};
     physW: 0,
     physH: 0,
 
+    version: 'v5',
     staticCanvas: null,
+    staticCtx: null,
     lightCanvas: null,
+    lightCtx: null,
+    lightScale: 0.5,
+    blackoutPlayerMask: null,
+    blackoutFireMask: null,
     vignetteCanvas: null,
     glows: null,
     puffSprite: null,
@@ -1141,9 +1262,14 @@ window.NB = window.NB || {};
     itemSprites: Object.create(null),
     dishSprites: Object.create(null),
     dishThumbs: Object.create(null),
+    stationBases: Object.create(null),
+    tileBases: Object.create(null),
     bakedSpriteSize: 0,
     bakedStaticSig: '',
     bakedVigWorld: 0,
+    metricsDirty: true,
+    lastLvlId: -1,
+    lastQuality: '',
 
     fonts: {
       xs: '800 9px system-ui,sans-serif',
@@ -1153,12 +1279,17 @@ window.NB = window.NB || {};
       popup: '900 13px system-ui,sans-serif'
     },
 
+    markMetricsDirty() {
+      this.metricsDirty = true;
+    },
+
     setQuality(q) {
       if (!PRESETS[q]) return;
       this.quality = q;
       this.preset = PRESETS[q];
       try { localStorage.setItem('nb_quality_v1', q); } catch (e) {}
       this.bakedStaticSig = '';
+      this.metricsDirty = true;
       this.invalidateSprites();
     },
 
@@ -1189,16 +1320,65 @@ window.NB = window.NB || {};
     invalidateSprites() {
       for (const k in this.itemSprites) { freeCanvas(this.itemSprites[k]); delete this.itemSprites[k]; }
       for (const k in this.dishSprites) { freeCanvas(this.dishSprites[k]); delete this.dishSprites[k]; }
+      for (const k in this.stationBases) { freeCanvas(this.stationBases[k]); delete this.stationBases[k]; }
+      for (const k in this.tileBases) { freeCanvas(this.tileBases[k]); delete this.tileBases[k]; }
       this.bakedSpriteSize = 0;
     },
 
+    getCacheCount() {
+      let n = 0;
+      for (const k in this.itemSprites) n++;
+      for (const k in this.dishSprites) n++;
+      for (const k in this.stationBases) n++;
+      for (const k in this.tileBases) n++;
+      return n;
+    },
+
     dispose() {
-      freeCanvas(this.staticCanvas); this.staticCanvas = null;
-      freeCanvas(this.lightCanvas); this.lightCanvas = null;
+      freeCanvas(this.staticCanvas); this.staticCanvas = null; this.staticCtx = null;
+      freeCanvas(this.lightCanvas); this.lightCanvas = null; this.lightCtx = null;
       freeCanvas(this.vignetteCanvas); this.vignetteCanvas = null;
+      freeCanvas(this.blackoutPlayerMask); this.blackoutPlayerMask = null;
+      freeCanvas(this.blackoutFireMask); this.blackoutFireMask = null;
       this.invalidateSprites();
       this.bakedStaticSig = '';
       this.bakedVigWorld = 0;
+      this.metricsDirty = true;
+      this.lastLvlId = -1;
+    },
+
+    ensureBlackoutCanvas() {
+      const lw = Math.max(1, Math.round(this.cssW * this.lightScale));
+      const lh = Math.max(1, Math.round(this.cssH * this.lightScale));
+      if (!this.lightCanvas || this.lightCanvas.width !== lw || this.lightCanvas.height !== lh) {
+        freeCanvas(this.lightCanvas);
+        this.lightCanvas = makeCanvas(lw, lh);
+        this.lightCtx = this.lightCanvas.getContext('2d');
+      }
+      if (!this.blackoutPlayerMask) {
+        this.blackoutPlayerMask = bakeBlackoutMask(256, 0.12, 0.65, 0.82, 1.0);
+      }
+      if (!this.blackoutFireMask) {
+        this.blackoutFireMask = bakeBlackoutMask(128, 0.18, 0, 0, 0.95);
+      }
+      return this.lightCtx;
+    },
+
+    getStationBase(world, ch) {
+      const bucket = stationColorBucket(ch);
+      const key = `${world.id}_${bucket}_${this.ts}`;
+      if (this.stationBases[key]) return this.stationBases[key];
+      const c = bakeStationBase(world, bucket, this.ts);
+      this.stationBases[key] = c;
+      return c;
+    },
+
+    getTileBase(world, key) {
+      const ck = `${world.id}_${key}_${this.ts}`;
+      if (this.tileBases[ck]) return this.tileBases[ck];
+      const c = bakeTileBase(world, key, this.ts);
+      this.tileBases[ck] = c;
+      return c;
     },
 
     ensureVignette(worldId) {
@@ -1217,8 +1397,11 @@ window.NB = window.NB || {};
       this.bakedVigWorld = worldId;
     },
 
-    updateMetrics(canvas, wrap, eng) {
+    updateMetrics(canvas, wrap, eng, force) {
       if (!canvas || !wrap || !eng) return;
+      if (!force && !this.metricsDirty && this.lastLvlId === eng.lvl.id && this.lastQuality === this.quality && this.cssW > 0 && this.vignetteCanvas && this.glows) {
+        return;
+      }
       const rawW = wrap.clientWidth || window.innerWidth || 800;
       const rawH = wrap.clientHeight || (window.innerHeight - 130) || 480;
       const availW = Math.max(300, rawW - 20);
@@ -1233,7 +1416,8 @@ window.NB = window.NB || {};
       const physW = Math.max(1, Math.round(cssW * dpr));
       const physH = Math.max(1, Math.round(cssH * dpr));
 
-      const changed = (ts !== this.ts || cssW !== this.cssW || cssH !== this.cssH || physW !== this.physW || physH !== this.physH || dpr !== this.dpr);
+      const tsChanged = (ts !== this.ts);
+      const changed = (tsChanged || cssW !== this.cssW || cssH !== this.cssH || physW !== this.physW || physH !== this.physH || dpr !== this.dpr);
       this.ts = ts;
       this.dpr = dpr;
       this.cssW = cssW;
@@ -1241,8 +1425,10 @@ window.NB = window.NB || {};
       this.physW = physW;
       this.physH = physH;
 
-      canvas.style.width = cssW + 'px';
-      canvas.style.height = cssH + 'px';
+      const wStr = cssW + 'px';
+      const hStr = cssH + 'px';
+      if (canvas.style.width !== wStr) canvas.style.width = wStr;
+      if (canvas.style.height !== hStr) canvas.style.height = hStr;
       if (canvas.width !== physW || canvas.height !== physH) {
         canvas.width = physW;
         canvas.height = physH;
@@ -1258,10 +1444,17 @@ window.NB = window.NB || {};
         this.bakedVigWorld = 0;
         this.ensureVignette(eng.lvl.world);
 
+        // Release blackout buffer; lazily reallocated at 0.5x only when a blackout occurs
         freeCanvas(this.lightCanvas);
-        this.lightCanvas = makeCanvas(cssW, cssH);
+        this.lightCanvas = null;
+        this.lightCtx = null;
 
         this.bakedStaticSig = '';
+      }
+
+      if (tsChanged) {
+        for (const k in this.stationBases) { freeCanvas(this.stationBases[k]); delete this.stationBases[k]; }
+        for (const k in this.tileBases) { freeCanvas(this.tileBases[k]); delete this.tileBases[k]; }
       }
 
       // Lazy sprite baking on demand (prevents allocating ~250 offscreen canvases synchronously at start!)
@@ -1271,6 +1464,9 @@ window.NB = window.NB || {};
         this.bakedSpriteSize = targetSpriteSz;
       }
       this.ensureGlows();
+      this.metricsDirty = false;
+      this.lastLvlId = eng.lvl.id;
+      this.lastQuality = this.quality;
     },
 
     bakeSprites(sz) {
@@ -1333,6 +1529,7 @@ window.NB = window.NB || {};
       freeCanvas(this.staticCanvas);
       this.staticCanvas = makeCanvas(this.physW, this.physH);
       const sctx = this.staticCanvas.getContext('2d');
+      this.staticCtx = sctx;
       if (!sctx) return;
       sctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 

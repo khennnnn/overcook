@@ -16,7 +16,10 @@ window.NB = window.NB || {};
     drawCalls: 0,
     renderQueue: [],
     queueLen: 0,
-    lights: []
+    lights: [],
+    wrapEl: null,
+    beamSig: '',
+    beamGrad: null
   };
   for (let i = 0; i < 220; i++) {
     fxState.renderQueue.push({ y: 0, kind: 0, ref: null, x: 0 });
@@ -60,15 +63,18 @@ window.NB = window.NB || {};
     ctx.stroke();
 
     if (p > 0.01) {
-      const fw = Math.max(h * 0.8, w * p);
-      rr(ctx, x, y, Math.min(w, fw), h, h * 0.5);
-      const g = ctx.createLinearGradient(x, y, x, y + h);
-      g.addColorStop(0, colA);
-      g.addColorStop(1, colB || colA);
-      ctx.fillStyle = g;
+      const fw = Math.min(w, Math.max(h * 0.8, w * p));
+      rr(ctx, x, y, fw, h, h * 0.5);
+      ctx.fillStyle = colA;
       ctx.fill();
+      if (colB && colB !== colA) {
+        ctx.fillStyle = colB;
+        ctx.globalAlpha = 0.42;
+        ctx.fillRect(x + 1, y + h * 0.52, Math.max(0, fw - 2), h * 0.42);
+        ctx.globalAlpha = 1;
+      }
       ctx.fillStyle = 'rgba(255,255,255,0.34)';
-      ctx.fillRect(x + 2, y + 1, Math.max(0, Math.min(w, fw) - 4), Math.max(1, h * 0.3));
+      ctx.fillRect(x + 2, y + 1, Math.max(0, fw - 4), Math.max(1, h * 0.3));
     }
     ctx.restore();
     fxState.drawCalls += 3;
@@ -82,24 +88,9 @@ window.NB = window.NB || {};
     const ch = tile.t;
 
     if (ch === '~') {
-      const wg = ctx.createLinearGradient(px, py, px, py + ts);
-      if (world.id === 5) {
-        wg.addColorStop(0, '#0f0724');
-        wg.addColorStop(1, '#1e1042');
-      } else {
-        wg.addColorStop(0, '#0c2d48');
-        wg.addColorStop(1, '#081f33');
-      }
-      ctx.fillStyle = wg;
-      ctx.fillRect(px, py, ts, ts);
-
-      if (tile.y > 0 && eng.tiles[tile.y - 1][tile.x] !== '~') {
-        const es = ctx.createLinearGradient(0, py, 0, py + ts * 0.28);
-        es.addColorStop(0, 'rgba(0,0,0,0.65)');
-        es.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = es;
-        ctx.fillRect(px, py, ts, ts * 0.28);
-      }
+      const hasEdge = (tile.y > 0 && eng.tiles[tile.y - 1][tile.x] !== '~');
+      const wBase = window.NB.GFX.getTileBase(world, hasEdge ? '~e' : '~');
+      ctx.drawImage(wBase, px, py, ts, ts);
 
       if (preset.animatedWater) {
         const wave = Math.sin(t * 2.4 + tile.x * 0.9 + tile.y * 0.6);
@@ -123,16 +114,8 @@ window.NB = window.NB || {};
 
     if (ch === '=') {
       if (eng.bridgeOpen) {
-        const bg = ctx.createLinearGradient(px, py, px + ts, py);
-        bg.addColorStop(0, '#475569');
-        bg.addColorStop(0.5, '#64748b');
-        bg.addColorStop(1, '#334155');
-        ctx.fillStyle = bg;
-        ctx.fillRect(px + 1, py + 1, ts - 2, ts - 2);
-        ctx.fillStyle = 'rgba(15,23,42,0.34)';
-        for (let i = 1; i <= 3; i++) {
-          ctx.fillRect(px + 4, py + (ts * i) * 0.25, ts - 8, 2);
-        }
+        const bBase = window.NB.GFX.getTileBase(world, '=');
+        ctx.drawImage(bBase, px, py, ts, ts);
         ctx.fillStyle = eng.bridgeWarn ? ((Math.floor(t * 10) & 1) ? '#ef4444' : '#facc15') : '#f59e0b';
         ctx.fillRect(px + 1, py + 1, 4, ts - 2);
         ctx.fillRect(px + ts - 5, py + 1, 4, ts - 2);
@@ -188,19 +171,9 @@ window.NB = window.NB || {};
 
     if (ch === 'o') {
       const shimmer = 0.5 + 0.5 * Math.sin(t * 2.8 + tile.x * 1.1 + tile.y * 0.8);
-      const og = ctx.createRadialGradient(cx, cy, 2, cx, cy, ts * 0.62);
-      if (world.id === 5) {
-        og.addColorStop(0, `rgba(125,211,252,${0.26 + shimmer * 0.12})`);
-        og.addColorStop(0.7, 'rgba(56,189,248,0.16)');
-        og.addColorStop(1, 'rgba(14,165,233,0.04)');
-      } else {
-        og.addColorStop(0, `rgba(250,204,21,${0.22 + shimmer * 0.10})`);
-        og.addColorStop(0.65, 'rgba(161,98,7,0.22)');
-        og.addColorStop(1, 'rgba(15,23,42,0.08)');
-      }
-      ctx.fillStyle = og;
-      ctx.fillRect(px, py, ts, ts);
-      ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+      const oBase = window.NB.GFX.getTileBase(world, 'o');
+      ctx.drawImage(oBase, px, py, ts, ts);
+      ctx.strokeStyle = `rgba(255,255,255,${0.18 + shimmer * 0.16})`;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(cx - ts * 0.1, cy - ts * 0.1, ts * 0.22, -2.4, -0.9);
@@ -448,37 +421,9 @@ window.NB = window.NB || {};
     const topCy = py + topH * 0.52;
     const rr = window.NB.roundedRectPath;
 
-    let topCol = world.counterTop;
-    let edgeCol = world.counterEdge;
-    let frontCol = world.counterFront;
-    if (st.type === 'S') { topCol = '#065f46'; edgeCol = '#10b981'; frontCol = '#022c22'; }
-    else if (st.type === 'T') { topCol = '#450a0a'; edgeCol = '#991b1b'; frontCol = '#2a0606'; }
-    else if (st.type === 'K') { topCol = '#64748b'; edgeCol = '#94a3b8'; frontCol = '#1e293b'; }
-    else if (st.type === 'V') { topCol = '#7c2d12'; edgeCol = '#b45309'; frontCol = '#431407'; }
-    else if ('OAYIMW'.includes(st.type)) { topCol = '#475569'; edgeCol = '#64748b'; frontCol = '#1e293b'; }
-
-    ctx.fillStyle = frontCol;
-    ctx.fillRect(px + 1, py + topH - 1, ts - 2, frontH);
-    ctx.fillStyle = 'rgba(0,0,0,0.28)';
-    ctx.fillRect(px + 4, py + topH + 3, ts - 8, frontH - 6);
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.fillRect(cx - ts * 0.14, py + topH + frontH * 0.42, ts * 0.28, Math.max(1.5, ts * 0.04));
-
-    ctx.fillStyle = edgeCol;
-    ctx.fillRect(px + 1, py + topH - Math.max(3, ts * 0.08), ts - 2, Math.max(3, ts * 0.08));
-
-    const tg = ctx.createLinearGradient(px, py, px, py + topH);
-    tg.addColorStop(0, topCol);
-    tg.addColorStop(1, edgeCol);
-    ctx.fillStyle = tg;
-    ctx.fillRect(px + 1, py + 1, ts - 2, topH - Math.max(2, ts * 0.06));
-
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.fillRect(px + 2, py + 1.5, ts - 4, Math.max(1.5, ts * 0.045));
-    ctx.strokeStyle = 'rgba(6, 9, 18, 0.58)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(px + 0.5, py + 0.5, ts - 1, ts - 1);
-    fxState.drawCalls += 6;
+    const stBase = GFX.getStationBase(world, st.type);
+    ctx.drawImage(stBase, px, py, ts, ts);
+    fxState.drawCalls += 1;
 
     const ch = st.type;
 
@@ -1141,8 +1086,10 @@ window.NB = window.NB || {};
     const GFX = window.NB.GFX;
     if (!ctx || !eng || !GFX) return;
 
-    const wrap = document.getElementById('canvasWrap');
-    GFX.updateMetrics(canvas, wrap, eng);
+    if (!fxState.wrapEl || !fxState.wrapEl.isConnected) {
+      fxState.wrapEl = document.getElementById('canvasWrap');
+    }
+    GFX.updateMetrics(canvas, fxState.wrapEl, eng);
     GFX.ensureStaticLayer(eng);
 
     const ts = GFX.ts;
@@ -1302,11 +1249,16 @@ window.NB = window.NB || {};
         ctx.drawImage(l.glow, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
       }
       if (preset.bloom && preset.dprCap >= 2.5) {
+        const bSig = `${world.id}_${GFX.cssW}_${GFX.cssH}`;
+        if (fxState.beamSig !== bSig || !fxState.beamGrad) {
+          const lg = ctx.createLinearGradient(0, 0, GFX.cssW * 0.55, GFX.cssH * 0.85);
+          lg.addColorStop(0, world.accent);
+          lg.addColorStop(1, 'rgba(0,0,0,0)');
+          fxState.beamGrad = lg;
+          fxState.beamSig = bSig;
+        }
         ctx.globalAlpha = world.id === 5 ? 0.065 : 0.045;
-        const lg = ctx.createLinearGradient(0, 0, GFX.cssW * 0.55, GFX.cssH * 0.85);
-        lg.addColorStop(0, world.accent);
-        lg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = lg;
+        ctx.fillStyle = fxState.beamGrad;
         ctx.beginPath();
         ctx.moveTo(GFX.cssW * 0.12, 0);
         ctx.lineTo(GFX.cssW * 0.36, 0);
@@ -1319,37 +1271,39 @@ window.NB = window.NB || {};
       fxState.drawCalls += lightCount + 1;
     }
 
-    if (eng.blackout && GFX.lightCanvas) {
-      const lctx = GFX.lightCanvas.getContext('2d');
-      lctx.globalCompositeOperation = 'source-over';
-      lctx.clearRect(0, 0, GFX.cssW, GFX.cssH);
-      lctx.fillStyle = 'rgba(3, 5, 13, 0.94)';
-      lctx.fillRect(0, 0, GFX.cssW, GFX.cssH);
-      lctx.globalCompositeOperation = 'destination-out';
+    if (eng.blackout) {
+      const lctx = GFX.ensureBlackoutCanvas();
+      if (lctx && GFX.lightCanvas) {
+        const sc = GFX.lightScale || 0.5;
+        const lw = GFX.lightCanvas.width;
+        const lh = GFX.lightCanvas.height;
+        lctx.globalCompositeOperation = 'source-over';
+        lctx.clearRect(0, 0, lw, lh);
+        lctx.fillStyle = 'rgba(3, 5, 13, 0.94)';
+        lctx.fillRect(0, 0, lw, lh);
+        lctx.globalCompositeOperation = 'destination-out';
 
-      for (let i = 0; i < eng.players.length; i++) {
-        const p = eng.players[i];
-        const px = p.x * ts, py = p.y * ts;
-        const rad = ts * 2.95;
-        const g = lctx.createRadialGradient(px, py, ts * 0.35, px, py, rad);
-        g.addColorStop(0, 'rgba(0,0,0,1)');
-        g.addColorStop(0.65, 'rgba(0,0,0,0.82)');
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        lctx.fillStyle = g;
-        lctx.beginPath(); lctx.arc(px, py, rad, 0, Math.PI * 2); lctx.fill();
-      }
-      for (let i = 0; i < lightCount; i++) {
-        const l = fxState.lights[i];
-        if (l.glow === GFX.glows.fire) {
-          const g = lctx.createRadialGradient(l.x, l.y, ts * 0.2, l.x, l.y, l.r * 1.1);
-          g.addColorStop(0, 'rgba(0,0,0,0.95)');
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          lctx.fillStyle = g;
-          lctx.beginPath(); lctx.arc(l.x, l.y, l.r * 1.1, 0, Math.PI * 2); lctx.fill();
+        const pMask = GFX.blackoutPlayerMask;
+        const rad = ts * 2.95 * sc;
+        for (let i = 0; i < eng.players.length; i++) {
+          const p = eng.players[i];
+          const px = p.x * ts * sc;
+          const py = p.y * ts * sc;
+          if (pMask) lctx.drawImage(pMask, px - rad, py - rad, rad * 2, rad * 2);
         }
+        const fMask = GFX.blackoutFireMask;
+        if (fMask) {
+          for (let i = 0; i < lightCount; i++) {
+            const l = fxState.lights[i];
+            if (l.glow === GFX.glows.fire) {
+              const fr = l.r * 1.1 * sc;
+              lctx.drawImage(fMask, l.x * sc - fr, l.y * sc - fr, fr * 2, fr * 2);
+            }
+          }
+        }
+        ctx.drawImage(GFX.lightCanvas, 0, 0, GFX.cssW, GFX.cssH);
+        fxState.drawCalls += 2;
       }
-      ctx.drawImage(GFX.lightCanvas, 0, 0, GFX.cssW, GFX.cssH);
-      fxState.drawCalls += 2;
     }
 
     ctx.font = GFX.fonts.popup;
@@ -1395,8 +1349,9 @@ window.NB = window.NB || {};
 
     renderGame.stats.drawCalls = fxState.drawCalls;
     renderGame.stats.activeLights = lightCount;
+    renderGame.stats.cachedSprites = GFX.getCacheCount ? GFX.getCacheCount() : 0;
   }
 
-  renderGame.stats = { drawCalls: 0, activeLights: 0 };
+  renderGame.stats = { drawCalls: 0, activeLights: 0, cachedSprites: 0 };
   window.NB.renderGame = renderGame;
 })();

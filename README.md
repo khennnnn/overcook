@@ -30,3 +30,11 @@ Game nấu ăn phối hợp 2 người chơi phong cách **Overcooked! 2** viế
 | Lướt nhanh (Dash) | `Left Shift` | `Right Shift` / `Space` |
 | Đổi đầu bếp (Chế độ Solo) | `Tab` | — |
 | Emote nhanh | `1` – `6` | `1` – `6` |
+
+## ⚡ Có gì mới ở v5
+- **Loại bỏ reflow mỗi frame:** `GFX.updateMetrics()` chuyển sang cơ chế `dirty flag` kết hợp `ResizeObserver` (chỉ đọc kích thước khung và ghi style canvas khi thực sự thay đổi màn hình, mức đồ họa hoặc cửa sổ).
+- **Cache nền trạm 2.5D & ô sàn động:** Pre-bake toàn bộ nền quầy/thiết bị (`stationBases`) và mặt nước/cầu/vũng dầu (`tileBases`) theo `(world, loại, kích thước ô)`, giảm mạnh lệnh vẽ và không còn tạo `createLinearGradient` / `createRadialGradient` trong vòng lặp từng frame.
+- **Tối ưu Blackout (Mất điện):** `lightCanvas` được cấp phát lazy ở tỉ lệ `0.5×` (giảm 4× số pixel vẽ mỗi frame) và dùng mask tròn bake sẵn (`blackoutPlayerMask`, `blackoutFireMask`) thay vì tạo gradient động cho từng đầu bếp và đám cháy.
+- **Tối ưu vòng lặp & giao diện:** Cache `canvasWrap`, `canvas.getContext('2d')`, các node DOM HUD cập nhật thường xuyên, gradient tia sáng volumetric (Ultra), bỏ gradient trên thanh tiến trình, và dọn timer âm thanh khi thoát về phòng chờ.
+- **Telemetry F3 nâng cấp:** Hiển thị nhãn `v5`, tổng số sprite/base đang cache và trạng thái buffer blackout (`0.5x` / `idle`).
+- **Cache-busting `?v=5`:** Cập nhật toàn bộ đường dẫn CSS/JS sang `?v=5` để tránh trình duyệt nạp lại bản v4 cũ trên GitHub Pages.

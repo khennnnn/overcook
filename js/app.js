@@ -25,6 +25,18 @@
 
   const keys = {};
   const edge = {};
+  const dom = {
+    canvas: document.getElementById('gameCanvas'),
+    wrap: document.getElementById('canvasWrap'),
+    hudScore: document.getElementById('hudScore'),
+    hudCombo: document.getElementById('hudCombo'),
+    hudTime: document.getElementById('hudTime'),
+    hudStars: document.getElementById('hudStarsPreview'),
+    banner: document.getElementById('bannerMsg'),
+    ordersBar: document.getElementById('ordersBar'),
+    perfOverlay: document.getElementById('perfOverlay')
+  };
+  dom.ctx = dom.canvas ? dom.canvas.getContext('2d') : null;
 
   function syncQualityUI() {
     if (!GFX) return;
@@ -40,6 +52,7 @@
   function applyQuality(q) {
     if (!GFX) return;
     GFX.setQuality(q);
+    GFX.markMetricsDirty();
     syncQualityUI();
   }
 
@@ -82,12 +95,14 @@
   window.addEventListener('keyup', e => { keys[e.code] = false; });
 
   window.addEventListener('resize', () => {
-    if (engine && GFX) {
-      const canvas = document.getElementById('gameCanvas');
-      const wrap = document.getElementById('canvasWrap');
-      GFX.updateMetrics(canvas, wrap, engine);
-    }
+    if (GFX && GFX.markMetricsDirty) GFX.markMetricsDirty();
   });
+  if (typeof ResizeObserver !== 'undefined' && dom.wrap) {
+    const ro = new ResizeObserver(() => {
+      if (GFX && GFX.markMetricsDirty) GFX.markMetricsDirty();
+    });
+    ro.observe(dom.wrap);
+  }
 
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -210,7 +225,9 @@
       `<b>Màn ${lvlObj.id}: ${lvlObj.name}</b><br/>` +
       lvlObj.dishes.map(d => `• <b>${RECIPES[d].name}:</b> ${RECIPES[d].hint}`).join('<br/>');
 
+    SFX.clearTimers();
     showScreen('gameScreen');
+    if (GFX && GFX.markMetricsDirty) GFX.markMetricsDirty();
     syncQualityUI();
     updateHud();
 
@@ -308,8 +325,9 @@
 
     for (const k in edge) delete edge[k];
 
-    const canvas = document.getElementById('gameCanvas');
-    renderGame(canvas.getContext('2d'), engine, canvas);
+    if (dom.ctx && dom.canvas) {
+      renderGame(dom.ctx, engine, dom.canvas);
+    }
 
     const frameWorkMs = performance.now() - frameStart;
     perfFrames++;
@@ -330,31 +348,32 @@
   }
 
   function updatePerfOverlay() {
-    const el = document.getElementById('perfOverlay');
+    const el = dom.perfOverlay;
     if (!el || !engine || !GFX) return;
-    const st = renderGame.stats || { drawCalls: 0, activeLights: 0 };
+    const st = renderGame.stats || { drawCalls: 0, activeLights: 0, cachedSprites: 0 };
     el.innerHTML =
-      `<div style="color:#22d3ee;font-weight:800">⚡ ENGINE TELEMETRY (F3)</div>` +
+      `<div style="color:#22d3ee;font-weight:800">⚡ ENGINE TELEMETRY v5 (F3)</div>` +
       `FPS: <b style="color:${fpsSmooth >= 55 ? '#4ade80' : '#fbbf24'}">${fpsSmooth}</b> · Frame: <b>${frameMsSmooth.toFixed(2)} ms</b><br/>` +
       `Quality: <b style="color:#fbbf24">${GFX.preset.label}</b> · DPR: <b>${GFX.dpr.toFixed(2)}x</b><br/>` +
       `Canvas: <b>${GFX.physW}×${GFX.physH}</b> (Tile ${GFX.ts}px)<br/>` +
-      `Draw Calls: <b>${st.drawCalls}</b> · Lights: <b>${st.activeLights}</b> · FX: <b>${engine.activeParticleCount}</b>`;
+      `Draw Calls: <b>${st.drawCalls}</b> · Lights: <b>${st.activeLights}</b> · FX: <b>${engine.activeParticleCount}</b><br/>` +
+      `Cache: <b>${st.cachedSprites || 0}</b> sprites · BO: <b>${GFX.lightCanvas ? '0.5x' : 'idle'}</b>`;
   }
 
   function updateHud() {
     if (!engine) return;
-    document.getElementById('hudScore').textContent = engine.score;
-    document.getElementById('hudCombo').textContent = 'x' + Math.max(1, engine.combo);
+    dom.hudScore.textContent = engine.score;
+    dom.hudCombo.textContent = 'x' + Math.max(1, engine.combo);
     const sec = Math.ceil(engine.timeLeft);
-    const timeEl = document.getElementById('hudTime');
+    const timeEl = dom.hudTime;
     timeEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
     timeEl.style.color = sec <= 25 ? '#f87171' : '#f8fafc';
 
     const st = engine.lvl.stars;
     const curStars = engine.score >= st[2] ? 3 : engine.score >= st[1] ? 2 : engine.score >= st[0] ? 1 : 0;
-    document.getElementById('hudStarsPreview').textContent = '★'.repeat(curStars) + '☆'.repeat(3 - curStars);
+    dom.hudStars.textContent = '★'.repeat(curStars) + '☆'.repeat(3 - curStars);
 
-    const bnr = document.getElementById('bannerMsg');
+    const bnr = dom.banner;
     if (engine.bannerTimer > 0 && engine.banner) {
       bnr.textContent = engine.banner;
       bnr.style.display = 'block';
@@ -362,7 +381,7 @@
       bnr.style.display = 'none';
     }
 
-    const bar = document.getElementById('ordersBar');
+    const bar = dom.ordersBar;
     const sig = engine.orders.map(o => o.uid).join(',');
     if (sig !== lastOrderSig) {
       lastOrderSig = sig;
@@ -428,7 +447,7 @@
     b.addEventListener('click', () => applyQuality(b.dataset.q));
   });
   const btnQCycle = document.getElementById('btnQualityCycle');
-  if (btnQCycle) btnQCycle.onclick = () => { GFX.cycleQuality(); syncQualityUI(); };
+  if (btnQCycle) btnQCycle.onclick = () => { GFX.cycleQuality(); GFX.markMetricsDirty(); syncQualityUI(); };
   const btnPerf = document.getElementById('btnPerfToggle');
   if (btnPerf) btnPerf.onclick = togglePerfOverlay;
 
@@ -481,6 +500,7 @@
   document.getElementById('btnRestart').onclick = () => startGame(selectedLevelId, currentMode);
   document.getElementById('btnQuitLobby').onclick = () => {
     if (rafId) cancelAnimationFrame(rafId);
+    SFX.clearTimers();
     engine = null;
     document.getElementById('pauseModal').classList.remove('active');
     openLobby(currentMode);
@@ -493,6 +513,7 @@
   };
   document.getElementById('btnResLobby').onclick = () => {
     if (rafId) cancelAnimationFrame(rafId);
+    SFX.clearTimers();
     engine = null;
     document.getElementById('resultModal').classList.remove('active');
     openLobby(currentMode);
