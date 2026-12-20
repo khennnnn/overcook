@@ -477,7 +477,10 @@ window.NB = window.NB || {};
             if (ar.app === appName && window.NB.sameSet(ar.in, st.contents)) { match = ar; break; }
           }
           if (match && !st.outDish) {
-            if (appName === 'oven' && st.contents.length === 3 && !st.ovenStarted) continue;
+            if (appName === 'oven' && !st.ovenStarted) {
+              const hasLonger = window.NB.APPLIANCE_RECIPES.some(r => r.app === 'oven' && r.in.length > st.contents.length && window.NB.isSubSet(st.contents, r.in));
+              if (hasLonger) continue;
+            }
             st.cookTime += dt;
             if (doAmbient && Math.random() < 0.65) {
               this.addParticles(x + 0.5, y + 0.3, appName === 'fryer' ? '#fde047' : 'rgba(241,245,249,0.85)', 1, 1);
@@ -806,6 +809,7 @@ window.NB = window.NB || {};
 
     getSnapshot() {
       return {
+        lvlId: this.lvl.id,
         timeLeft: this.timeLeft, score: this.score, combo: this.combo,
         servedCount: this.servedCount, failedCount: this.failedCount,
         bridgeOpen: this.bridgeOpen, bridgeWarn: this.bridgeWarn,

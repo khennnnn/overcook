@@ -34,7 +34,18 @@ window.NB.INGREDIENTS = {
   margherita_done: { name: "Pizza Margh", short: "PZM", color: "#f97316", choppable: false },
   pepperoni_done: { name: "Pizza Pepp", short: "PZP", color: "#dc2626", choppable: false },
   berry_batter: { name: "Bột Dâu", short: "B.DÂU", color: "#fbcfe8", choppable: false },
-  berry_cake_done: { name: "Bánh Dâu", short: "BÁNH", color: "#f472b6", choppable: false }
+  berry_cake_done: { name: "Bánh Dâu", short: "BÁNH", color: "#f472b6", choppable: false },
+  herbs: { name: "Rau thơm", short: "RAU", color: "#16a34a", choppable: true },
+  lobster: { name: "Tôm hùm", short: "T.HÙM", color: "#dc2626", choppable: true },
+  butter: { name: "Bơ lạt", short: "BƠ", color: "#fde047", choppable: false },
+  chocolate: { name: "Sô-cô-la", short: "SÔCÔ", color: "#5c2d16", choppable: true },
+  truffle: { name: "Nấm Truffle", short: "TRF", color: "#44403c", choppable: true },
+  pho_bo_pot: { name: "Phở Bò", short: "PHỞ", color: "#b45309", choppable: false },
+  shrimp_tempura_done: { name: "Tempura", short: "TMP", color: "#f59e0b", choppable: false },
+  butter_lobster_done: { name: "Tôm Hùm Bơ", short: "HÙM", color: "#ef4444", choppable: false },
+  truffle_risotto_done: { name: "Risotto", short: "RSO", color: "#fde68a", choppable: false },
+  choco_batter: { name: "Bột Sôcôla", short: "B.SCL", color: "#78350f", choppable: false },
+  choco_lava_done: { name: "Bánh Lava", short: "LAVA", color: "#451a03", choppable: false }
 };
 
 window.NB.APPLIANCE_RECIPES = [
@@ -58,7 +69,13 @@ window.NB.APPLIANCE_RECIPES = [
   { app: "mixer", in: ["flour:raw", "egg:raw", "strawberry:chopped"], out: "berry_batter:mixed", cook: 4.5, burn: 9999 },
   { app: "oven", in: ["dough:raw", "tomato:chopped", "cheese:chopped"], out: "margherita_done:oven", cook: 7, burn: 13 },
   { app: "oven", in: ["dough:raw", "tomato:chopped", "cheese:chopped", "pepperoni:chopped", "mushroom:chopped"], out: "pepperoni_done:oven", cook: 7.5, burn: 13 },
-  { app: "oven", in: ["berry_batter:mixed"], out: "berry_cake_done:oven", cook: 6.8, burn: 13 }
+  { app: "oven", in: ["berry_batter:mixed"], out: "berry_cake_done:oven", cook: 6.8, burn: 13 },
+  { app: "pot", in: ["rice:raw", "beef:chopped", "onion:chopped"], out: "pho_bo_pot:pot", cook: 7.5, burn: 14 },
+  { app: "fryer", in: ["shrimp:chopped", "flour:raw"], out: "shrimp_tempura_done:fryer", cook: 5.5, burn: 12 },
+  { app: "pan", in: ["lobster:chopped", "butter:raw"], out: "butter_lobster_done:pan", cook: 6.2, burn: 12 },
+  { app: "pan", in: ["rice:rice", "truffle:chopped", "butter:raw"], out: "truffle_risotto_done:pan", cook: 6.5, burn: 12 },
+  { app: "mixer", in: ["flour:raw", "egg:raw", "chocolate:chopped"], out: "choco_batter:mixed", cook: 4.8, burn: 9999 },
+  { app: "oven", in: ["choco_batter:mixed"], out: "choco_lava_done:oven", cook: 6.8, burn: 13 }
 ];
 
 window.NB.RECIPES = {
@@ -79,7 +96,14 @@ window.NB.RECIPES = {
   katsu_bento: { id: "katsu_bento", name: "Cơm Bento Katsu", pts: 92, time: 80, needs: ["rice:rice", "pork:fryer", "cabbage:chopped"], crates: ["rice", "pork", "cabbage"], st: ["B", "I", "Y"], hint: "Cơm(I) + Heo thái chiên ngập(Y) + Bắp cải" },
   seafood_platter: { id: "seafood_platter", name: "Hải Sản Nướng", pts: 92, time: 80, needs: ["fish:pan", "shrimp:pan", "potato:fryer"], crates: ["fish", "shrimp", "potato"], st: ["B", "A", "Y"], hint: "Cá thái(A) + Tôm thái(A) + Khoai(Y)" },
   berry_layer_cake: { id: "berry_layer_cake", name: "Bánh Kem Dâu", pts: 98, time: 86, needs: ["berry_cake_done:oven"], crates: ["flour", "egg", "strawberry"], st: ["B", "W", "V"], hint: "Bột mì+Trứng+Dâu thái → Trộn(W) → Lò(V)" },
-  wagyu_fried_rice: { id: "wagyu_fried_rice", name: "Cơm Chiên Wagyu", pts: 108, time: 88, needs: ["rice:rice", "wagyu:pan", "egg:pan", "scallion:chopped"], crates: ["rice", "wagyu", "egg", "scallion"], st: ["B", "I", "A"], hint: "Cơm(I) + Wagyu(A) + Trứng(A) + Hành lá" }
+  wagyu_fried_rice: { id: "wagyu_fried_rice", name: "Cơm Chiên Wagyu", pts: 108, time: 88, needs: ["rice:rice", "wagyu:pan", "egg:pan", "scallion:chopped"], crates: ["rice", "wagyu", "egg", "scallion"], st: ["B", "I", "A"], hint: "Cơm(I) + Wagyu(A) + Trứng(A) + Hành lá" },
+  egg_benedict: { id: "egg_benedict", name: "Trứng Benedict", pts: 68, time: 66, needs: ["bun:raw", "egg:pan", "cheese:chopped", "butter:raw"], crates: ["bun", "egg", "cheese", "butter"], st: ["B", "A"], hint: "Bánh mì + Trứng áp chảo(A) + Phô mai thái + Bơ" },
+  shrimp_tempura: { id: "shrimp_tempura", name: "Tôm Chiên Tempura", pts: 76, time: 72, needs: ["shrimp_tempura_done:fryer", "cabbage:chopped"], crates: ["shrimp", "flour", "cabbage"], st: ["B", "Y"], hint: "Tôm thái + Bột mì → Chiên(Y) + Bắp cải thái" },
+  pho_bo: { id: "pho_bo", name: "Phở Bò Hà Nội", pts: 84, time: 76, needs: ["pho_bo_pot:pot", "herbs:chopped"], crates: ["rice", "beef", "onion", "herbs"], st: ["B", "O"], hint: "Gạo + Bò thái + Hành thái → Nồi(O) + Rau thơm thái" },
+  butter_steak: { id: "butter_steak", name: "Bít Tết Bơ Thảo Mộc", pts: 92, time: 78, needs: ["steak:pan", "butter:raw", "potato:fryer", "herbs:chopped"], crates: ["steak", "butter", "potato", "herbs"], st: ["B", "A", "Y"], hint: "Bít tết(A) + Bơ + Khoai chiên(Y) + Rau thơm thái" },
+  butter_lobster: { id: "butter_lobster", name: "Tôm Hùm Sốt Bơ", pts: 104, time: 84, needs: ["butter_lobster_done:pan", "herbs:chopped"], crates: ["lobster", "butter", "herbs"], st: ["B", "A"], hint: "Tôm hùm thái + Bơ → Áp chảo(A) + Rau thơm thái" },
+  truffle_risotto: { id: "truffle_risotto", name: "Risotto Nấm Truffle", pts: 112, time: 88, needs: ["truffle_risotto_done:pan", "cheese:chopped"], crates: ["rice", "truffle", "butter", "cheese"], st: ["B", "I", "A"], hint: "Cơm(I) + Truffle thái + Bơ → Chảo(A) + Phô mai thái" },
+  choco_lava_cake: { id: "choco_lava_cake", name: "Bánh Lava Sô-cô-la", pts: 106, time: 88, needs: ["choco_lava_done:oven", "strawberry:chopped"], crates: ["flour", "egg", "chocolate", "strawberry"], st: ["B", "W", "V"], hint: "Bột+Trứng+Sôcôla thái → Trộn(W) → Lò(V) + Dâu thái" }
 };
 
 window.NB.WORLDS = [
@@ -124,39 +148,39 @@ window.NB.LEVELS = [
   { id: 1, world: 1, name: "Morning Prep", dur: 180, stars: [140, 260, 390], maxOrd: 3, ordInt: 16, dishes: ["garden_salad", "deluxe_salad"], layout: "open", tip: "Bếp mở khởi động: 1 người thái rau trên thớt (B), người kia xếp đĩa, giao món (S) và rửa đĩa ở bồn (K)." },
   { id: 2, world: 1, name: "Soup Kitchen", dur: 180, stars: [180, 320, 470], maxOrd: 3, ordInt: 15, dishes: ["tomato_soup", "mushroom_onion_soup"], layout: "open", extraSt: ["O", "O"], tip: "Cho 3 nguyên liệu thái vào Nồi (O)! Nếu cháy nhớ cầm Bình cứu hỏa (X) nhấn F dập ngay." },
   { id: 3, world: 1, name: "Burger Rush", dur: 180, stars: [210, 360, 530], maxOrd: 4, ordInt: 15, dishes: ["classic_burger", "garden_salad"], layout: "island", extraSt: ["A"], tip: "Đảo lắp ráp ở giữa: 1 người đứng bếp chiên thịt bò (A), 1 người làm Salad & lắp Burger." },
-  { id: 4, world: 1, name: "Split Counter", dur: 195, stars: [230, 390, 560], maxOrd: 4, ordInt: 14, dishes: ["garden_salad", "classic_burger"], layout: "split", extraSt: ["A"], tip: "Quầy ngăn đôi bếp! Đặt đồ lên quầy giữa hoặc bấm Q/J ném nguyên liệu qua cho đồng đội." },
+  { id: 4, world: 1, name: "Split Counter", dur: 195, stars: [230, 390, 560], maxOrd: 4, ordInt: 14, dishes: ["egg_benedict", "classic_burger"], layout: "split", extraSt: ["A"], tip: "Quầy ngăn đôi bếp! Đặt đồ lên quầy giữa hoặc bấm Q/J ném nguyên liệu qua cho đồng đội." },
   { id: 5, world: 1, name: "Bistro Boss Rush", dur: 210, stars: [300, 500, 720], maxOrd: 4, ordInt: 13, rushAt: 60, dishes: ["tomato_soup", "classic_burger", "deluxe_burger_fries"], layout: "island", extraSt: ["O", "A", "Y"], tip: "Chung kết World 1! Giới thiệu Nồi chiên dầu (Y) & đợt đơn dồn dập 60 giây cuối." },
 
   { id: 6, world: 2, name: "Taco Truck Crossing", dur: 195, stars: [250, 420, 620], maxOrd: 4, ordInt: 14, pedestrians: true, dishes: ["street_taco", "garden_salad"], layout: "crosswalk", extraSt: ["A"], tip: "Người đi bộ băng qua đường giữa đẩy lùi đầu bếp! Ném đồ qua đường để tối ưu tốc độ." },
-  { id: 7, world: 2, name: "Conveyor Sushi Bar", dur: 195, stars: [270, 450, 660], maxOrd: 4, ordInt: 14, dishes: ["salmon_sushi_roll", "deluxe_salad"], layout: "conveyor", extraSt: ["I"], tip: "Nấu gạo trong Nồi cơm (I) và đặt nguyên liệu lên băng chuyền chạy vòng giữa bếp!" },
+  { id: 7, world: 2, name: "Conveyor Sushi Bar", dur: 195, stars: [270, 450, 660], maxOrd: 4, ordInt: 14, dishes: ["salmon_sushi_roll", "shrimp_tempura"], layout: "conveyor", extraSt: ["I", "Y"], tip: "Nấu gạo trong Nồi cơm (I) và đặt nguyên liệu lên băng chuyền chạy vòng giữa bếp!" },
   { id: 8, world: 2, name: "Ramen Express", dur: 210, stars: [310, 510, 730], maxOrd: 4, ordInt: 14, dishes: ["spicy_tonkotsu_ramen", "steamed_gyoza"], layout: "corridor", extraSt: ["O", "A", "M"], tip: "Hành lang hẹp đòi hỏi phân khu rõ ràng & tận dụng Dash (Shift) linh hoạt." },
   { id: 9, world: 2, name: "Dual Kitchen Bridge", dur: 210, stars: [290, 480, 700], maxOrd: 4, ordInt: 14, bridgeCycle: [12, 6], dishes: ["street_taco", "salmon_sushi_roll"], layout: "bridge", extraSt: ["A", "I"], tip: "Cầu rút (=) mở đóng định kỳ (cảnh báo vàng trước 3s). Nguyên liệu ném qua kênh nước được!" },
-  { id: 10, world: 2, name: "Night Market Chaos", dur: 225, stars: [370, 600, 860], maxOrd: 5, ordInt: 12, rushAt: 60, dishes: ["salmon_sushi_roll", "spicy_tonkotsu_ramen", "steamed_gyoza"], layout: "conveyor", extraSt: ["I", "O", "A", "M"], tip: "Chung kết World 2! Chợ đêm 3 phương pháp nấu kết hợp băng chuyền & Rush Wave." },
+  { id: 10, world: 2, name: "Night Market Chaos", dur: 225, stars: [370, 600, 860], maxOrd: 5, ordInt: 12, rushAt: 60, dishes: ["pho_bo", "spicy_tonkotsu_ramen", "shrimp_tempura"], layout: "conveyor", extraSt: ["O", "A", "Y"], tip: "Chung kết World 2! Chợ đêm 3 phương pháp nấu kết hợp băng chuyền & Rush Wave." },
 
   { id: 11, world: 3, name: "Brick Oven Basics", dur: 195, stars: [290, 480, 700], maxOrd: 4, ordInt: 14, dishes: ["margherita_pizza", "pepperoni_truffle_pizza"], layout: "island", extraSt: ["V", "V"], tip: "Lò gạch (V): Cho Bột+Cà+Phô mai rồi bấm F nướng Margherita, hoặc thêm Xúc xích+Nấm để tự nướng Pizza Pepperoni!" },
-  { id: 12, world: 3, name: "Pasta Fresca", dur: 210, stars: [310, 520, 760], maxOrd: 4, ordInt: 13, dishes: ["pasta_bolognese", "tomato_soup"], layout: "open", extraSt: ["O", "O", "A", "A"], tip: "Luộc Mì Ý & Súp trong Nồi (O) song song chiên Bò & Cà chua thái trên Chảo (A)." },
+  { id: 12, world: 3, name: "Pasta & Pho Fresca", dur: 210, stars: [310, 520, 760], maxOrd: 4, ordInt: 13, dishes: ["pasta_bolognese", "pho_bo"], layout: "open", extraSt: ["O", "O", "A", "A"], tip: "Luộc Mì Ý & Súp trong Nồi (O) song song chiên Bò & Cà chua thái trên Chảo (A)." },
   { id: 13, world: 3, name: "Rotating Dining Floor", dur: 210, stars: [330, 550, 790], maxOrd: 4, ordInt: 13, rotateInterval: 16, dishes: ["margherita_pizza", "steak_frites"], layout: "rotate", extraSt: ["V", "A", "Y"], tip: "Đảo bếp trung tâm xoay 90° sau mỗi 16 giây — chú ý chọn đúng hướng tiếp cận trạm nấu!" },
-  { id: 14, world: 3, name: "Slippery Oil & Flame", dur: 210, stars: [340, 570, 810], maxOrd: 4, ordInt: 13, fastFire: true, dishes: ["steak_frites", "pasta_bolognese"], layout: "oil", extraSt: ["O", "A", "A", "Y"], tip: "Sàn loang dầu (vàng hổ phách) gây trượt quán tính & lửa cháy lan nhanh gấp đôi!" },
+  { id: 14, world: 3, name: "Slippery Oil & Flame", dur: 210, stars: [340, 570, 810], maxOrd: 4, ordInt: 13, fastFire: true, dishes: ["butter_steak", "pasta_bolognese"], layout: "oil", extraSt: ["O", "A", "A", "Y"], tip: "Sàn loang dầu (vàng hổ phách) gây trượt quán tính & lửa cháy lan nhanh gấp đôi!" },
   { id: 15, world: 3, name: "Grand Trattoria Gala", dur: 225, stars: [410, 660, 940], maxOrd: 5, ordInt: 12, vipChance: 0.30, dishes: ["pepperoni_truffle_pizza", "pasta_bolognese", "berry_layer_cake"], layout: "island", extraSt: ["O", "A", "V", "W"], tip: "Chung kết World 3! Máy trộn (W) tạo bột Bánh Dâu rồi nướng Lò (V). Đơn VIP Vàng thưởng x2!" },
 
   { id: 16, world: 4, name: "Bullet Train Galley", dur: 210, stars: [350, 580, 840], maxOrd: 4, ordInt: 13, bridgeCycle: [14, 8], dishes: ["katsu_bento", "salmon_sushi_roll"], layout: "bridge", extraSt: ["I", "Y"], tip: "Hai toa tàu tách rời 8 giây mỗi 14 giây! Chuẩn bị sẵn nguyên liệu trên toa trước khi tách." },
-  { id: 17, world: 4, name: "Pirate Ship Deck", dur: 210, stars: [370, 610, 870], maxOrd: 4, ordInt: 13, shipTilt: 13, dishes: ["seafood_platter", "mushroom_onion_soup"], layout: "rails", extraSt: ["O", "A", "A", "Y"], tip: "Boong tàu nghiêng mỗi 13 giây làm 2 xe đẩy quầy trượt qua lại trên đường ray!" },
-  { id: 18, world: 4, name: "Portal Bakery", dur: 225, stars: [390, 640, 920], maxOrd: 5, ordInt: 12, dishes: ["berry_layer_cake", "margherita_pizza"], layout: "portals3", extraSt: ["W", "V", "V"], tip: "Cổng Xanh ( ) và Cổng Cam [ ] nối 3 hòn đảo tách biệt — dịch chuyển cả đầu bếp lẫn đồ ném!" },
-  { id: 19, world: 4, name: "Volcano Teppanyaki", dur: 225, stars: [410, 680, 960], maxOrd: 5, ordInt: 12, burnMult: 1.25, bridgeCycle: [13, 7], dishes: ["wagyu_fried_rice", "steak_frites"], layout: "bridge", extraSt: ["I", "A", "A", "Y"], tip: "Nhiệt núi lửa làm chảo cháy nhanh hơn 25% + khe dung nham đóng mở chia cắt bếp!" },
+  { id: 17, world: 4, name: "Pirate Ship Deck", dur: 210, stars: [370, 610, 870], maxOrd: 4, ordInt: 13, shipTilt: 13, dishes: ["seafood_platter", "butter_lobster"], layout: "rails", extraSt: ["O", "A", "A", "Y"], tip: "Boong tàu nghiêng mỗi 13 giây làm 2 xe đẩy quầy trượt qua lại trên đường ray!" },
+  { id: 18, world: 4, name: "Portal Bakery", dur: 225, stars: [390, 640, 920], maxOrd: 5, ordInt: 12, dishes: ["berry_layer_cake", "choco_lava_cake"], layout: "portals3", extraSt: ["W", "V", "V"], tip: "Cổng Xanh ( ) và Cổng Cam [ ] nối 3 hòn đảo tách biệt — dịch chuyển cả đầu bếp lẫn đồ ném!" },
+  { id: 19, world: 4, name: "Volcano Teppanyaki", dur: 225, stars: [410, 680, 960], maxOrd: 5, ordInt: 12, burnMult: 1.25, bridgeCycle: [13, 7], dishes: ["wagyu_fried_rice", "butter_lobster", "butter_steak"], layout: "bridge", extraSt: ["I", "A", "A", "Y"], tip: "Nhiệt núi lửa làm chảo cháy nhanh hơn 25% + khe dung nham đóng mở chia cắt bếp!" },
   { id: 20, world: 4, name: "Skyscraper Elevator", dur: 240, stars: [450, 740, 1060], maxOrd: 5, ordInt: 12, vipChance: 0.25, switchMode: "bridge", dishes: ["deluxe_burger_fries", "katsu_bento", "berry_layer_cake"], layout: "switch_bridge", extraSt: ["A", "Y", "I", "W", "V"], tip: "Chung kết World 4! Nhấn F lên Công tắc (!) hai bên để đóng/mở cầu thang máy nối hai tháp." },
 
-  { id: 21, world: 5, name: "Conveyor Matrix", dur: 225, stars: [450, 740, 1060], maxOrd: 5, ordInt: 11, switchMode: "conveyor", dishes: ["spicy_tonkotsu_ramen", "steamed_gyoza", "wagyu_fried_rice"], layout: "conveyor_sw", extraSt: ["O", "I", "A", "A", "M"], tip: "Nhấn F vào Công tắc (!) để đảo chiều toàn bộ ma trận băng chuyền tốc độ cao!" },
-  { id: 22, world: 5, name: "Blackout Bistro", dur: 225, stars: [450, 740, 1060], maxOrd: 5, ordInt: 11, blackoutInterval: 28, switchMode: "breaker", dishes: ["street_taco", "steak_frites", "tomato_soup"], layout: "blackout", extraSt: ["O", "A", "A", "Y"], tip: "Mất điện mỗi 28s! Chỉ thấy qua đèn pha đội đầu — chạy tới Cầu dao (!) bấm F khôi phục điện." },
+  { id: 21, world: 5, name: "Conveyor Matrix", dur: 225, stars: [450, 740, 1060], maxOrd: 5, ordInt: 11, switchMode: "conveyor", dishes: ["truffle_risotto", "steamed_gyoza", "wagyu_fried_rice"], layout: "conveyor_sw", extraSt: ["O", "I", "A", "A", "M"], tip: "Nhấn F vào Công tắc (!) để đảo chiều toàn bộ ma trận băng chuyền tốc độ cao!" },
+  { id: 22, world: 5, name: "Blackout Bistro", dur: 225, stars: [450, 740, 1060], maxOrd: 5, ordInt: 11, blackoutInterval: 28, switchMode: "breaker", dishes: ["egg_benedict", "butter_steak", "pho_bo"], layout: "blackout", extraSt: ["O", "A", "A", "Y"], tip: "Mất điện mỗi 28s! Chỉ thấy qua đèn pha đội đầu — chạy tới Cầu dao (!) bấm F khôi phục điện." },
   { id: 23, world: 5, name: "Zero-G Space Station", dur: 240, stars: [490, 800, 1140], maxOrd: 5, ordInt: 11, bridgeCycle: [12, 6], dishes: ["deluxe_burger_fries", "pepperoni_truffle_pizza", "spicy_tonkotsu_ramen"], layout: "zerog", extraSt: ["O", "A", "Y", "V"], tip: "Sàn không trọng lực trượt quán tính + Cổng dịch chuyển + Cửa khoang áp suất đóng mở!" },
-  { id: 24, world: 5, name: "Clockwork Grand Kitchen", dur: 240, stars: [530, 860, 1220], maxOrd: 6, ordInt: 10, vipChance: 0.30, rotateInterval: 16, dishes: ["katsu_bento", "seafood_platter", "pasta_bolognese", "berry_layer_cake"], layout: "clockwork", extraSt: ["I", "O", "A", "A", "Y", "W", "V"], tip: "Thử thách áp chót: 4 món cao cấp, đảo giữa xoay 90°, cổng dịch chuyển & 2 bồn rửa!" },
+  { id: 24, world: 5, name: "Clockwork Grand Kitchen", dur: 240, stars: [530, 860, 1220], maxOrd: 6, ordInt: 10, vipChance: 0.30, rotateInterval: 16, dishes: ["truffle_risotto", "butter_lobster", "choco_lava_cake", "berry_layer_cake"], layout: "clockwork", extraSt: ["I", "O", "A", "A", "Y", "W", "V"], tip: "Thử thách áp chót: 4 món cao cấp, đảo giữa xoay 90°, cổng dịch chuyển & 2 bồn rửa!" },
   {
     id: 25, world: 5, name: "Iron Chef Gauntlet", dur: 270, stars: [650, 1050, 1500], maxOrd: 6, ordInt: 9, vipChance: 0.35,
     bossActs: [
       { from: 270, to: 180, title: "HỒI 1: KHAI VỊ (Salad & Súp)", dishes: ["garden_salad", "tomato_soup"] },
       { from: 180, to: 90, title: "HỒI 2: MÓN CHÍNH (Burger, Ramen, Pizza, Wagyu)", dishes: ["deluxe_burger_fries", "spicy_tonkotsu_ramen", "pepperoni_truffle_pizza", "wagyu_fried_rice"] },
-      { from: 90, to: 0, title: "HỒI 3: ĐẠI TIỆC & BÁNH DÂU VIP", dishes: ["deluxe_burger_fries", "pepperoni_truffle_pizza", "wagyu_fried_rice", "berry_layer_cake"] }
+      { from: 90, to: 0, title: "HỒI 3: ĐẠI TIỆC MICHELIN VIP", dishes: ["truffle_risotto", "butter_lobster", "wagyu_fried_rice", "choco_lava_cake"] }
     ],
-    dishes: ["garden_salad", "tomato_soup", "deluxe_burger_fries", "spicy_tonkotsu_ramen", "pepperoni_truffle_pizza", "wagyu_fried_rice", "berry_layer_cake"],
+    dishes: ["garden_salad", "tomato_soup", "deluxe_burger_fries", "spicy_tonkotsu_ramen", "pepperoni_truffle_pizza", "wagyu_fried_rice", "truffle_risotto", "butter_lobster", "choco_lava_cake"],
     layout: "boss", extraSt: ["O", "O", "A", "A", "Y", "I", "W", "V", "V"],
     tip: "TRÙM CUỐI 4p30s! Biến hình 3 Hồi từ Khai vị → Món chính → Đại tiệc VIP. Đạt 1500 điểm nhận Cúp Vàng!"
   }
@@ -188,7 +212,7 @@ window.NB.buildLevelGrid = function (lvl) {
     r.st.forEach(s => neededSt.add(s));
   });
 
-  const W = lvl.layout === 'boss' ? 22 : (neededCrates.length > 9 || lvl.layout === 'portals3' ? 18 : 16);
+  const W = lvl.layout === 'boss' ? 24 : (neededCrates.length > 9 || lvl.layout === 'portals3' ? 18 : 16);
   const H = lvl.layout === 'boss' ? 11 : 10;
   const g = Array.from({ length: H }, (_, y) =>
     Array.from({ length: W }, (_, x) => (x === 0 || y === 0 || x === W - 1 || y === H - 1) ? '#' : '.')
@@ -253,13 +277,19 @@ window.NB.buildLevelGrid = function (lvl) {
   (lvl.extraSt || []).forEach(s => { if (s !== 'B' && appList.filter(x => x === s).length < 2) appList.push(s); });
   if (appList.some(s => 'OAYIMV'.includes(s))) appList.push('X');
 
-  let tx = lvl.layout === 'split' ? midX + 1 : 2;
-  for (const s of appList) {
-    while (tx < W - 1 && (g[1][tx] === '~' || g[1][tx] === '#' || g[1][tx] === 'C')) tx++;
-    if (tx < W - 1) {
-      g[0][tx] = s;
-      tx += (appList.length > W - 6 || lvl.layout === 'split' ? 1 : 2);
-    }
+  const validTopX = [];
+  const startX = lvl.layout === 'split' ? midX + 1 : 1;
+  for (let x = startX; x < W - 1; x++) {
+    if (g[1][x] !== '~' && g[1][x] !== '#' && g[1][x] !== 'C') validTopX.push(x);
+  }
+  const step = (appList.length * 2 <= validTopX.length && lvl.layout !== 'split') ? 2 : 1;
+  let placed = 0;
+  for (let i = 0; i < validTopX.length && placed < appList.length; i += step) {
+    g[0][validTopX[i]] = appList[placed++];
+  }
+  for (let i = 0; i < validTopX.length && placed < appList.length; i++) {
+    const x = validTopX[i];
+    if (g[0][x] === '#') g[0][x] = appList[placed++];
   }
 
   let ry = 1;

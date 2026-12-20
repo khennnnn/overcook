@@ -26,38 +26,57 @@ window.NB.NET = {
     this.roomCode = '';
   },
 
+  _peerLoading: null,
+
+  ensurePeerJS(onLoaded, onError) {
+    if (typeof Peer !== 'undefined') { onLoaded(); return; }
+    if (!this._peerLoading) {
+      this._peerLoading = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+        s.async = true;
+        s.onload = () => (typeof Peer !== 'undefined' ? resolve() : reject(new Error('PeerJS undefined')));
+        s.onerror = () => reject(new Error('CDN load failed'));
+        document.head.appendChild(s);
+      });
+    }
+    this._peerLoading.then(onLoaded).catch(() => {
+      this._peerLoading = null;
+      onError('Không tải được PeerJS (kiểm tra kết nối mạng hoặc dùng chế độ Local Co-op).');
+    });
+  },
+
   hostRoom(onReady, onError) {
     this.cleanup();
-    if (typeof Peer === 'undefined') {
-      onError('Không tải được PeerJS (kiểm tra kết nối mạng hoặc dùng chế độ Local Co-op).');
-      return;
-    }
-    const code = this.genCode();
-    this.roomCode = code;
-    this.role = 'online_host';
-    this.peer = new Peer('nb25-' + code);
-    this.peer.on('open', () => onReady(code));
-    this.peer.on('error', err => onError('Lỗi tạo phòng: ' + err.type));
-    this.peer.on('connection', c => {
-      if (this.conn && this.conn.open) { c.close(); return; }
-      this.conn = c;
-      this.setupConn(c);
-    });
+    this.ensurePeerJS(() => {
+      const code = this.genCode();
+      this.roomCode = code;
+      this.role = 'online_host';
+      this.peer = new Peer('nb25-' + code);
+      this.peer.on('open', () => onReady(code));
+      this.peer.on('error', err => onError('Lỗi tạo phòng: ' + err.type));
+      this.peer.on('connection', c => {
+        if (this.conn && this.conn.open) { c.close(); return; }
+        this.conn = c;
+        this.setupConn(c);
+      });
+    }, onError);
   },
 
   joinRoom(code, onOpen, onError) {
     this.cleanup();
-    if (typeof Peer === 'undefined') { onError('Không tải được PeerJS.'); return; }
-    code = code.trim().toUpperCase();
-    this.roomCode = code;
-    this.role = 'online_guest';
-    this.peer = new Peer();
-    this.peer.on('open', () => {
-      const c = this.peer.connect('nb25-' + code, { reliable: false });
-      this.conn = c;
-      this.setupConn(c, onOpen);
-    });
-    this.peer.on('error', err => onError('Không tìm thấy phòng ' + code + ' (' + err.type + ')'));
+    this.ensurePeerJS(() => {
+      const cleanCode = code.trim().toUpperCase();
+      this.roomCode = cleanCode;
+      this.role = 'online_guest';
+      this.peer = new Peer();
+      this.peer.on('open', () => {
+        const c = this.peer.connect('nb25-' + cleanCode, { reliable: false });
+        this.conn = c;
+        this.setupConn(c, onOpen);
+      });
+      this.peer.on('error', err => onError('Không tìm thấy phòng ' + cleanCode + ' (' + err.type + ')'));
+    }, onError);
   },
 
   setupConn(c, onOpen) {

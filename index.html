@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEON BISTRO: CO-OP CHAOS — 25 Màn Overcooked Online 2P</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=4" />
+  <!-- PeerJS được nạp bất đồng bộ khi vào Online Co-op để không bao giờ chặn màn hình khởi động -->
 </head>
 <body>
 
@@ -13,7 +13,7 @@
   <section id="homeScreen" class="screen active">
     <div class="card">
       <div class="row between mb-10">
-        <div class="hero-tag">25 MÀN CHƠI • 18 MÓN ĂN • ONLINE 2P P2P • HIDPI 2.5D</div>
+        <div class="hero-tag">25 MÀN CHƠI • 25 MÓN ĂN • ONLINE 2P P2P • HIDPI 2.5D</div>
         <div class="row gap-6">
           <label class="gfx-label" for="homeQualitySelect">Đồ họa:</label>
           <select id="homeQualitySelect" class="select-sm quality-sync" aria-label="Chọn mức đồ họa">
@@ -45,7 +45,7 @@
 
         <div class="box">
           <h3 class="box-title amber">🎮 Chơi Offline / Test Nhanh 25 Màn</h3>
-          <p class="box-desc">Chơi 2 người chung 1 bàn phím hoặc Solo điều khiển 2 đầu bếp bằng phím <span class="kbd">Tab</span> để thử ngay cả 25 màn.</p>
+          <p class="box-desc">Chơi 2 người chung 1 bàn phím hoặc Solo điều khiển 2 đầu bếp bằng phím <span class="kbd">Tab</span> để thử ngay cả 25 màn chơi.</p>
           <div class="col gap-10">
             <button id="btnLocalCoop" class="btn btn-purple">👥 Chơi 2 Người Chung Máy (Local Co-op)</button>
             <button id="btnSoloMode" class="btn btn-green">🧑‍🍳 Chơi Đơn 2 Đầu Bếp (Tab Đổi Người)</button>
@@ -75,7 +75,7 @@
             <option value="high">Đồ họa: High</option>
             <option value="ultra">Đồ họa: Ultra</option>
           </select>
-          <button id="btnUnlockAll" class="btn btn-sm" title="Mở khóa toàn bộ 25 màn">🔓 Mở Khóa Cả 25 Màn</button>
+          <button id="btnUnlockAll" class="btn btn-sm" title="Mở khóa toàn bộ 25 màn chơi">🔓 Mở Khóa Cả 25 Màn</button>
           <button id="btnBackHome" class="btn btn-sm">← Trang Chủ</button>
         </div>
       </div>
@@ -201,12 +201,12 @@
     </div>
   </div>
 
-  <script src="js/audio.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/graphics.js"></script>
-  <script src="js/engine.js"></script>
-  <script src="js/renderer.js"></script>
-  <script src="js/net.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/audio.js?v=4"></script>
+  <script src="js/data.js?v=4"></script>
+  <script src="js/graphics.js?v=4"></script>
+  <script src="js/engine.js?v=4"></script>
+  <script src="js/renderer.js?v=4"></script>
+  <script src="js/net.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

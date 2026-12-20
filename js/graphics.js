@@ -732,6 +732,89 @@ window.NB = window.NB || {};
         const a = i * 1.57 + 0.4;
         ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r * 0.32, cy + Math.sin(a) * r * 0.32, r * 0.15, 0, Math.PI * 2); ctx.fill();
       }
+    } else if (id === 'herbs') {
+      ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = s * 0.025;
+      for (let i = 0; i < 4; i++) {
+        ctx.save();
+        ctx.translate(cx + (i - 1.5) * r * 0.24, cy + (i % 2 === 0 ? -r * 0.08 : r * 0.14));
+        ctx.rotate((i - 1.5) * 0.55);
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.36, r * 0.18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath(); ctx.arc(cx - r * 0.08, cy - r * 0.04, r * 0.14, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'lobster' || id === 'butter_lobster_done') {
+      ctx.fillStyle = id === 'butter_lobster_done' ? '#ef4444' : '#dc2626';
+      ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = s * 0.028;
+      ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.06, r * 0.58, r * 0.36, -0.32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f87171';
+      ctx.beginPath(); ctx.arc(cx - r * 0.38, cy - r * 0.22, r * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + r * 0.34, cy - r * 0.24, r * 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (id === 'butter_lobster_done') {
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.04, r * 0.34, r * 0.16, -0.32, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (id === 'butter') {
+      ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = s * 0.028;
+      roundedRectPath(ctx, cx - r * 0.58, cy - r * 0.36, r * 1.16, r * 0.72, r * 0.14);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef9c3';
+      roundedRectPath(ctx, cx - r * 0.46, cy - r * 0.26, r * 0.92, r * 0.24, r * 0.06);
+      ctx.fill();
+    } else if (id === 'chocolate' || id === 'choco_batter') {
+      ctx.fillStyle = id === 'choco_batter' ? '#78350f' : '#451a03';
+      ctx.strokeStyle = '#1c1917'; ctx.lineWidth = s * 0.026;
+      if (id === 'choco_batter') {
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = s * 0.03;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.38, 0.3, 4.4); ctx.stroke();
+      } else {
+        roundedRectPath(ctx, cx - r * 0.54, cy - r * 0.46, r * 1.08, r * 0.92, r * 0.1);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#78350f';
+        for (let gx = 0; gx < 2; gx++) for (let gy = 0; gy < 2; gy++) {
+          ctx.fillRect(cx - r * 0.44 + gx * r * 0.48, cy - r * 0.36 + gy * r * 0.4, r * 0.38, r * 0.3);
+        }
+      }
+    } else if (id === 'truffle') {
+      ctx.fillStyle = '#292524'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = s * 0.028;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.56, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#57534e';
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.05;
+        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r * 0.26, cy + Math.sin(a) * r * 0.26, r * 0.1, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (id === 'pho_bo_pot') {
+      ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = s * 0.03;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = s * 0.035;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.44, 0.2, 4.6); ctx.stroke();
+      ctx.fillStyle = '#7f1d1d';
+      ctx.beginPath(); ctx.ellipse(cx - r * 0.16, cy - r * 0.1, r * 0.24, r * 0.14, 0.3, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'shrimp_tempura_done') {
+      ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = s * 0.026;
+      for (let i = -1; i <= 1; i += 2) {
+        ctx.save(); ctx.translate(cx + i * r * 0.22, cy); ctx.rotate(-0.35 + i * 0.18);
+        roundedRectPath(ctx, -r * 0.18, -r * 0.56, r * 0.36, r * 1.02, r * 0.14);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, r * 0.48, r * 0.13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f59e0b'; ctx.restore();
+      }
+    } else if (id === 'truffle_risotto_done') {
+      ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = s * 0.028;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.76, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#292524';
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.57;
+        ctx.beginPath(); ctx.ellipse(cx + Math.cos(a) * r * 0.28, cy + Math.sin(a) * r * 0.26, r * 0.16, r * 0.1, a, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (id === 'choco_lava_done') {
+      ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = s * 0.03;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.74, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath(); ctx.arc(cx + r * 0.1, cy + r * 0.16, r * 0.32, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.3, 0, Math.PI * 2); ctx.fill();
     } else {
       const ing = window.NB.INGREDIENTS[id];
       ctx.fillStyle = ing ? ing.color : '#cbd5e1';
@@ -940,6 +1023,87 @@ window.NB = window.NB || {};
       ctx.fillStyle = '#22c55e';
       ctx.beginPath(); ctx.arc(cx + pr * 0.24, cy + pr * 0.24, pr * 0.09, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(cx - pr * 0.28, cy + pr * 0.18, pr * 0.08, 0, Math.PI * 2); ctx.fill();
+    } else if (dishId === 'egg_benedict') {
+      ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = s * 0.026;
+      ctx.beginPath(); ctx.arc(cx, cy + pr * 0.06, pr * 0.68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(cx, cy, pr * 0.54, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(cx, cy - pr * 0.02, pr * 0.34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(cx + pr * 0.03, cy - pr * 0.04, pr * 0.16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(cx - pr * 0.14, cy - pr * 0.1, pr * 0.28, pr * 0.06);
+    } else if (dishId === 'shrimp_tempura') {
+      ctx.fillStyle = '#a3e635';
+      ctx.beginPath(); ctx.arc(cx - pr * 0.24, cy + pr * 0.18, pr * 0.36, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = s * 0.024;
+      for (let i = -1; i <= 1; i++) {
+        ctx.save(); ctx.translate(cx + i * pr * 0.2, cy - pr * 0.02); ctx.rotate(-0.42 + i * 0.18);
+        roundedRectPath(ctx, -pr * 0.13, -pr * 0.5, pr * 0.26, pr * 0.9, pr * 0.11);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, pr * 0.42, pr * 0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f59e0b'; ctx.restore();
+      }
+    } else if (dishId === 'pho_bo') {
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = s * 0.03;
+      ctx.beginPath(); ctx.arc(cx, cy, pr * 0.76, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath(); ctx.arc(cx, cy, pr * 0.64, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = s * 0.028;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath(); ctx.moveTo(cx - pr * 0.4, cy + i * pr * 0.14);
+        ctx.quadraticCurveTo(cx, cy + i * pr * 0.14 - pr * 0.1, cx + pr * 0.4, cy + i * pr * 0.14); ctx.stroke();
+      }
+      ctx.fillStyle = '#7f1d1d';
+      ctx.beginPath(); ctx.ellipse(cx - pr * 0.2, cy - pr * 0.16, pr * 0.22, pr * 0.13, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + pr * 0.22, cy - pr * 0.06, pr * 0.22, pr * 0.13, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath(); ctx.arc(cx, cy + pr * 0.22, pr * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + pr * 0.24, cy + pr * 0.22, pr * 0.09, 0, Math.PI * 2); ctx.fill();
+    } else if (dishId === 'butter_steak') {
+      ctx.fillStyle = '#facc15';
+      for (let i = 0; i < 4; i++) ctx.fillRect(cx + pr * 0.12 + i * pr * 0.11, cy - pr * 0.36, pr * 0.07, pr * 0.68);
+      ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = s * 0.028;
+      ctx.beginPath(); ctx.ellipse(cx - pr * 0.18, cy + pr * 0.02, pr * 0.44, pr * 0.32, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      roundedRectPath(ctx, cx - pr * 0.28, cy - pr * 0.08, pr * 0.22, pr * 0.18, pr * 0.05); ctx.fill();
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath(); ctx.arc(cx - pr * 0.16, cy - pr * 0.04, pr * 0.09, 0, Math.PI * 2); ctx.fill();
+    } else if (dishId === 'butter_lobster') {
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(cx, cy, pr * 0.66, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = s * 0.028;
+      ctx.beginPath(); ctx.ellipse(cx, cy, pr * 0.58, pr * 0.34, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.ellipse(cx, cy, pr * 0.38, pr * 0.16, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath(); ctx.arc(cx - pr * 0.22, cy - pr * 0.16, pr * 0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + pr * 0.24, cy + pr * 0.18, pr * 0.1, 0, Math.PI * 2); ctx.fill();
+    } else if (dishId === 'truffle_risotto') {
+      ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = s * 0.026;
+      ctx.beginPath(); ctx.arc(cx, cy, pr * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(cx, cy, pr * 0.56, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#292524';
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.25;
+        ctx.beginPath(); ctx.ellipse(cx + Math.cos(a) * pr * 0.24, cy + Math.sin(a) * pr * 0.22, pr * 0.14, pr * 0.09, a, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(cx, cy, pr * 0.12, 0, Math.PI * 2); ctx.fill();
+    } else if (dishId === 'choco_lava_cake') {
+      ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = s * 0.028;
+      ctx.beginPath(); ctx.arc(cx, cy, pr * 0.62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath(); ctx.arc(cx + pr * 0.14, cy + pr * 0.24, pr * 0.32, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath(); ctx.arc(cx, cy, pr * 0.32, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.arc(cx - pr * 0.06, cy - pr * 0.08, pr * 0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(cx - pr * 0.26, cy - pr * 0.22, pr * 0.06, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + pr * 0.24, cy - pr * 0.2, pr * 0.06, 0, Math.PI * 2); ctx.fill();
     } else {
       ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(cx, cy, pr * 0.55, 0, Math.PI * 2); ctx.fill();
     }
@@ -951,6 +1115,9 @@ window.NB = window.NB || {};
       const q = localStorage.getItem('nb_quality_v1');
       if (q && PRESETS[q]) return q;
     } catch (e) {}
+    const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) ? navigator.hardwareConcurrency : 4;
+    const isSmall = (typeof window !== 'undefined' && (window.innerWidth < 900 || window.innerHeight < 600));
+    if (isSmall || cores <= 4) return 'medium';
     return 'high';
   })();
 
@@ -1039,6 +1206,7 @@ window.NB = window.NB || {};
       freeCanvas(this.vignetteCanvas);
       this.vignetteCanvas = makeCanvas(this.cssW, this.cssH);
       const vctx = this.vignetteCanvas.getContext('2d');
+      if (!vctx) return;
       const cx = this.cssW * 0.5, cy = this.cssH * 0.48;
       const vg = vctx.createRadialGradient(cx, cy, Math.min(this.cssW, this.cssH) * 0.34, cx, cy, Math.max(this.cssW, this.cssH) * 0.72);
       vg.addColorStop(0, 'rgba(0,0,0,0)');
@@ -1051,16 +1219,21 @@ window.NB = window.NB || {};
 
     updateMetrics(canvas, wrap, eng) {
       if (!canvas || !wrap || !eng) return;
-      const availW = Math.max(320, wrap.clientWidth - 20);
-      const availH = Math.max(240, wrap.clientHeight - 16);
-      const ts = Math.max(30, Math.floor(Math.min(availW / eng.W, availH / eng.H)));
+      const rawW = wrap.clientWidth || window.innerWidth || 800;
+      const rawH = wrap.clientHeight || (window.innerHeight - 130) || 480;
+      const availW = Math.max(300, rawW - 20);
+      const availH = Math.max(220, rawH - 16);
+      const ts = Math.max(28, Math.floor(Math.min(availW / eng.W, availH / eng.H)));
       const cssW = ts * eng.W;
       const cssH = ts * eng.H;
-      const dpr = Math.min(window.devicePixelRatio || 1, this.preset.dprCap);
-      const physW = Math.round(cssW * dpr);
-      const physH = Math.round(cssH * dpr);
+      // Cap backing store <= 2600px on any axis to avoid Safari / mobile GPU memory crash
+      let dpr = Math.min(window.devicePixelRatio || 1, this.preset.dprCap);
+      if (cssW * dpr > 2600) dpr = Math.max(1, 2600 / cssW);
+      if (cssH * dpr > 2600) dpr = Math.max(1, 2600 / cssH);
+      const physW = Math.max(1, Math.round(cssW * dpr));
+      const physH = Math.max(1, Math.round(cssH * dpr));
 
-      const changed = (ts !== this.ts || physW !== this.physW || physH !== this.physH || dpr !== this.dpr);
+      const changed = (ts !== this.ts || cssW !== this.cssW || cssH !== this.cssH || physW !== this.physW || physH !== this.physH || dpr !== this.dpr);
       this.ts = ts;
       this.dpr = dpr;
       this.cssW = cssW;
@@ -1091,54 +1264,66 @@ window.NB = window.NB || {};
         this.bakedStaticSig = '';
       }
 
-      const targetSpriteSz = Math.max(44, Math.round(ts * this.preset.spriteScale));
-      if (Math.abs(targetSpriteSz - this.bakedSpriteSize) >= 4) {
-        this.bakeSprites(targetSpriteSz);
+      // Lazy sprite baking on demand (prevents allocating ~250 offscreen canvases synchronously at start!)
+      const targetSpriteSz = Math.min(144, Math.max(44, Math.round(ts * this.preset.spriteScale)));
+      if (Math.abs(targetSpriteSz - this.bakedSpriteSize) >= 6) {
+        this.invalidateSprites();
+        this.bakedSpriteSize = targetSpriteSz;
       }
       this.ensureGlows();
     },
 
     bakeSprites(sz) {
       this.invalidateSprites();
-      this.bakedSpriteSize = sz;
-      const ings = window.NB.INGREDIENTS;
-      const states = ['raw', 'chopped', 'pan', 'fryer', 'rice'];
-      for (const id in ings) {
-        for (let i = 0; i < states.length; i++) {
-          const st = states[i];
-          const c = makeCanvas(sz, sz);
-          drawItemArt(c.getContext('2d'), id, st, sz);
-          this.itemSprites[id + ':' + st] = c;
-        }
-      }
-      const recs = window.NB.RECIPES;
-      for (const did in recs) {
-        const c = makeCanvas(sz, sz);
-        drawPlatedDishArt(c.getContext('2d'), did, sz);
-        this.dishSprites[did] = c;
-      }
+      this.bakedSpriteSize = Math.min(144, Math.max(44, sz || 64));
     },
 
     getDishThumb(did) {
       if (this.dishThumbs[did]) return this.dishThumbs[did];
-      const c = makeCanvas(64, 64);
+      try {
+        const c = makeCanvas(64, 64);
+        const ctx = c.getContext('2d');
+        if (!ctx) return '';
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath(); ctx.arc(32, 35, 25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.arc(32, 32, 25, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
+        drawPlatedDishArt(ctx, did, 64);
+        const url = c.toDataURL();
+        freeCanvas(c);
+        this.dishThumbs[did] = url;
+        return url;
+      } catch (e) {
+        return '';
+      }
+    },
+
+    getDishSprite(did) {
+      if (!did) return null;
+      if (this.dishSprites[did]) return this.dishSprites[did];
+      const sz = this.bakedSpriteSize || 64;
+      const c = makeCanvas(sz, sz);
       const ctx = c.getContext('2d');
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.beginPath(); ctx.arc(32, 35, 25, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#f8fafc';
-      ctx.beginPath(); ctx.arc(32, 32, 25, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
-      drawPlatedDishArt(ctx, did, 64);
-      const url = c.toDataURL();
-      freeCanvas(c);
-      this.dishThumbs[did] = url;
-      return url;
+      if (!ctx) return null;
+      drawPlatedDishArt(ctx, did, sz);
+      this.dishSprites[did] = c;
+      return c;
     },
 
     getItemSprite(id, state) {
-      let st = state;
+      if (!id) return null;
+      let st = state || 'raw';
       if (st === 'pot' || st === 'oven' || st === 'steamer' || st === 'mixed') st = 'raw';
-      return this.itemSprites[id + ':' + st] || this.itemSprites[id + ':raw'] || null;
+      const key = id + ':' + st;
+      if (this.itemSprites[key]) return this.itemSprites[key];
+      const sz = this.bakedSpriteSize || 64;
+      const c = makeCanvas(sz, sz);
+      const ctx = c.getContext('2d');
+      if (!ctx) return null;
+      drawItemArt(ctx, id, st, sz);
+      this.itemSprites[key] = c;
+      return c;
     },
 
     ensureStaticLayer(eng) {
@@ -1148,6 +1333,7 @@ window.NB = window.NB || {};
       freeCanvas(this.staticCanvas);
       this.staticCanvas = makeCanvas(this.physW, this.physH);
       const sctx = this.staticCanvas.getContext('2d');
+      if (!sctx) return;
       sctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
       const ts = this.ts;

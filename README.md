@@ -9,7 +9,7 @@ Game nấu ăn phối hợp 2 người chơi phong cách **Overcooked! 2** viế
   3. *World 3 — Artisan Trattoria (Màn 11–15):* Lò nướng pizza gạch, đảo bếp xoay 90°, sàn dầu trơn trượt + lửa lan nhanh, máy trộn bột & đơn VIP Vàng (x2 điểm).
   4. *World 4 — Extreme Expeditions (Màn 16–20):* Tàu cao tốc tách toa, boong tàu hải tặc nghiêng trượt quầy ray, cổng dịch chuyển Xanh/Cam, núi lửa cháy nhanh, thang máy điều khiển bằng nút dẫm.
   5. *World 5 — Neon Cyber-Kitchen (Màn 21–25):* Ma trận băng chuyền đảo chiều, mất điện dùng đèn pha đội đầu + cầu dao, trạm không trọng lực, đại bếp đồng hồ và **Màn 25 Trùm Cuối 3 Hồi**.
-- **18 món ăn đa công đoạn** với máy trạng thái chặt chẽ (thái, luộc, chiên chảo, chiên ngập dầu, nấu cơm điện, hấp, trộn bột, nướng lò gạch, rửa đĩa bẩn).
+- **25 món ăn đa công đoạn** với máy trạng thái chặt chẽ (thái, luộc, chiên chảo, chiên ngập dầu, nấu cơm điện, hấp, trộn bột, nướng lò gạch, rửa đĩa bẩn).
 - **Tạo phòng Online 2 người chơi P2P (WebRTC / PeerJS)**: Sinh mã phòng 6 ký tự + nút Copy Link Mời `?room=XXXXXX` chơi ngay trên GitHub Pages.
 - **Hỗ trợ Offline tức thì**: Local Co-op 2 người chung bàn phím + Solo 2 đầu bếp (`Tab` đổi người) + nút **Mở khóa cả 25 màn**.
 
