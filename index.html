@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON BISTRO: CO-OP CHAOS — 25 Màn Overcooked Online 2P</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+
+  <!-- ==================== HOME SCREEN ==================== -->
+  <section id="homeScreen" class="screen active">
+    <div class="card">
+      <div class="hero-tag">25 MÀN CHƠI • 18 MÓN ĂN • ONLINE 2P P2P</div>
+      <h1 class="logo">NEON BISTRO: CO-OP CHAOS</h1>
+      <p class="subtitle">Game nấu ăn phối hợp phong cách Overcooked! 2 — Tạo phòng chơi Online trực tiếp trên GitHub Pages, không cần server riêng.</p>
+
+      <div class="grid2">
+        <div class="box">
+          <h3 class="box-title cyan">🌐 Chơi Online 2 Người (Tạo Phòng)</h3>
+          <p class="box-desc">Kết nối trực tiếp WebRTC P2P qua PeerJS. Tạo mã phòng 6 ký tự hoặc gửi link mời cho bạn bè vào nấu cùng ngay!</p>
+          <input id="playerNameInput" class="input" maxlength="14" placeholder="Tên đầu bếp (VD: Chef Minh)" value="Chef 1" />
+          <div class="row mt-10">
+            <button id="btnCreateRoom" class="btn btn-primary flex-1">🔥 Tạo Phòng Mới</button>
+          </div>
+          <div class="row mt-10">
+            <input id="joinCodeInput" class="input flex-1 upper" maxlength="8" placeholder="Nhập mã phòng (VD: WOK74B)" />
+            <button id="btnJoinRoom" class="btn btn-cyan">Vào Phòng</button>
+          </div>
+          <div id="netStatusHome" class="net-status"></div>
+        </div>
+
+        <div class="box">
+          <h3 class="box-title amber">🎮 Chơi Offline / Test Nhanh 25 Màn</h3>
+          <p class="box-desc">Chơi 2 người chung 1 bàn phím hoặc Solo điều khiển 2 đầu bếp bằng phím <span class="kbd">Tab</span> để thử ngay cả 25 màn.</p>
+          <div class="col gap-10">
+            <button id="btnLocalCoop" class="btn btn-purple">👥 Chơi 2 Người Chung Máy (Local Co-op)</button>
+            <button id="btnSoloMode" class="btn btn-green">🧑‍🍳 Chơi Đơn 2 Đầu Bếp (Tab Đổi Người)</button>
+          </div>
+          <div class="controls-mini">
+            <b>P1:</b> <span class="kbd">WASD</span> đi · <span class="kbd">E</span> Nhặt/Đặt · <span class="kbd">F</span> Thái/Rửa/Nút · <span class="kbd">Q</span> Ném · <span class="kbd">Shift</span> Dash<br/>
+            <b>P2:</b> <span class="kbd">Mũi tên</span> đi · <span class="kbd">K</span> Nhặt/Đặt · <span class="kbd">L</span> Thái/Rửa/Nút · <span class="kbd">J</span> Ném · <span class="kbd">Space/RShift</span> Dash
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LOBBY & 25-LEVEL WORLD MAP ==================== -->
+  <section id="lobbyScreen" class="screen">
+    <div class="card">
+      <div class="row between mb-10">
+        <div>
+          <h2 class="lobby-title">🍳 Phòng Chờ & Bản Đồ 25 Màn Chơi</h2>
+          <div id="lobbyModeBadge" class="badge mt-4">Chế độ: Local Co-op</div>
+        </div>
+        <div class="row">
+          <button id="btnUnlockAll" class="btn btn-sm" title="Mở khóa toàn bộ 25 màn">🔓 Mở Khóa Cả 25 Màn</button>
+          <button id="btnBackHome" class="btn btn-sm">← Trang Chủ</button>
+        </div>
+      </div>
+
+      <div id="onlineRoomPanel" class="box mb-12" style="display:none">
+        <div class="row between">
+          <div class="row">
+            <span class="muted fs-13">MÃ PHÒNG:</span>
+            <span id="roomCodeDisplay" class="code-pill">------</span>
+            <button id="btnCopyLink" class="btn btn-sm btn-cyan">📋 Copy Link Mời</button>
+          </div>
+          <div class="row">
+            <span id="lobbyPlayersStatus" class="badge">⏳ Đang chờ Chef 2...</span>
+            <span id="lobbyPingBadge" class="badge">Ping: -- ms</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="world-tabs" id="worldTabs"></div>
+      <div class="level-grid" id="levelGrid"></div>
+
+      <div class="box mt-12">
+        <div class="row between">
+          <div class="flex-1 minw-240">
+            <div id="selectedLvlTitle" class="selected-title">Màn 1 — Morning Prep</div>
+            <div id="selectedLvlDishes" class="selected-dishes"></div>
+            <div id="selectedLvlTip" class="selected-tip"></div>
+          </div>
+          <div class="row">
+            <button id="btnStartLevel" class="btn btn-primary btn-lg">▶ BẮT ĐẦU NẤU!</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GAME SCREEN ==================== -->
+  <section id="gameScreen" class="screen">
+    <div id="topHud">
+      <div id="ordersBar"></div>
+      <div id="hudRight">
+        <div class="stat-box">
+          <div class="stat-lbl">Điểm / Combo</div>
+          <div class="stat-val amber"><span id="hudScore">0</span> <small id="hudCombo" class="combo-tag">x1</small></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Thời gian</div>
+          <div class="stat-val" id="hudTime">03:00</div>
+        </div>
+        <div class="stat-box minw-74">
+          <div class="stat-lbl" id="hudLvlLabel">Màn 1</div>
+          <div class="stat-val stars-mini" id="hudStarsPreview">☆☆☆</div>
+        </div>
+        <div class="col gap-4">
+          <button id="btnMute" class="btn btn-sm">🔊 Âm thanh</button>
+          <button id="btnPause" class="btn btn-sm">⏸ Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="canvasWrap">
+      <div id="bannerMsg"></div>
+      <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <div id="bottomBar">
+      <div id="controlsHint">
+        <b>P1:</b> WASD + E(Nhặt/Đặt) + F(Thái/Rửa/Nút) + Q(Ném) + Shift(Dash) |
+        <b>P2:</b> Mũi tên + K + L + J + RShift | <span id="soloHint" class="amber"></span>
+      </div>
+      <div class="row gap-6">
+        <span id="inGamePing" class="badge" style="display:none">Ping: -- ms</span>
+        <button class="emote-btn" data-em="1">1: Thái!</button>
+        <button class="emote-btn" data-em="2">2: Nấu!</button>
+        <button class="emote-btn" data-em="3">3: Rửa đĩa!</button>
+        <button class="emote-btn" data-em="4">4: CHÁY!</button>
+        <button class="emote-btn" data-em="5">5: Ném qua!</button>
+        <button class="emote-btn" data-em="6">6: Tuyệt!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="pauseModal" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="mt-0">⏸ Tạm Dừng Bếp</h2>
+      <p id="pauseRecipeGuide" class="recipe-guide"></p>
+      <div class="row center mt-16">
+        <button id="btnResume" class="btn btn-green">▶ Tiếp Tục</button>
+        <button id="btnRestart" class="btn btn-cyan">🔄 Chơi Lại</button>
+        <button id="btnQuitLobby" class="btn">🗺 Bản Đồ 25 Màn</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultModal" class="modal-overlay">
+    <div class="modal-box">
+      <h2 id="resTitle" class="mt-0 amber">🎉 HẾT GIỜ PHỤC VỤ!</h2>
+      <div id="resStars" class="res-stars">★★★</div>
+      <div id="resScore" class="res-score">0 điểm</div>
+      <div id="resDetails" class="recipe-guide"></div>
+      <div class="row center mt-16">
+        <button id="btnResNext" class="btn btn-primary">➡ Màn Tiếp Theo</button>
+        <button id="btnResRetry" class="btn btn-cyan">🔄 Chơi Lại</button>
+        <button id="btnResLobby" class="btn">🗺 Bản Đồ 25 Màn</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
