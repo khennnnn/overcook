@@ -12,14 +12,26 @@
   <!-- ==================== HOME SCREEN ==================== -->
   <section id="homeScreen" class="screen active">
     <div class="card">
-      <div class="hero-tag">25 MÀN CHƠI • 18 MÓN ĂN • ONLINE 2P P2P</div>
+      <div class="row between mb-10">
+        <div class="hero-tag">25 MÀN CHƠI • 18 MÓN ĂN • ONLINE 2P P2P • HIDPI 2.5D</div>
+        <div class="row gap-6">
+          <label class="gfx-label" for="homeQualitySelect">Đồ họa:</label>
+          <select id="homeQualitySelect" class="select-sm quality-sync" aria-label="Chọn mức đồ họa">
+            <option value="low">Low (Sắc nét)</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="ultra">Ultra</option>
+          </select>
+        </div>
+      </div>
+
       <h1 class="logo">NEON BISTRO: CO-OP CHAOS</h1>
-      <p class="subtitle">Game nấu ăn phối hợp phong cách Overcooked! 2 — Tạo phòng chơi Online trực tiếp trên GitHub Pages, không cần server riêng.</p>
+      <p class="subtitle">Game nấu ăn phối hợp phong cách Overcooked! 2 — Tạo phòng riêng bằng mã phòng, chơi Online 2P mượt mà trực tiếp trên GitHub Pages.</p>
 
       <div class="grid2">
         <div class="box">
-          <h3 class="box-title cyan">🌐 Chơi Online 2 Người (Tạo Phòng)</h3>
-          <p class="box-desc">Kết nối trực tiếp WebRTC P2P qua PeerJS. Tạo mã phòng 6 ký tự hoặc gửi link mời cho bạn bè vào nấu cùng ngay!</p>
+          <h3 class="box-title cyan">🌐 Chơi Online 2 Người (Phòng Riêng)</h3>
+          <p class="box-desc">Kết nối trực tiếp WebRTC P2P qua PeerJS. Tạo mã phòng 6 ký tự hoặc gửi link mời cho bạn bè vào bếp ngay — không ghép trận ngẫu nhiên.</p>
           <input id="playerNameInput" class="input" maxlength="14" placeholder="Tên đầu bếp (VD: Chef Minh)" value="Chef 1" />
           <div class="row mt-10">
             <button id="btnCreateRoom" class="btn btn-primary flex-1">🔥 Tạo Phòng Mới</button>
@@ -40,7 +52,8 @@
           </div>
           <div class="controls-mini">
             <b>P1:</b> <span class="kbd">WASD</span> đi · <span class="kbd">E</span> Nhặt/Đặt · <span class="kbd">F</span> Thái/Rửa/Nút · <span class="kbd">Q</span> Ném · <span class="kbd">Shift</span> Dash<br/>
-            <b>P2:</b> <span class="kbd">Mũi tên</span> đi · <span class="kbd">K</span> Nhặt/Đặt · <span class="kbd">L</span> Thái/Rửa/Nút · <span class="kbd">J</span> Ném · <span class="kbd">Space/RShift</span> Dash
+            <b>P2:</b> <span class="kbd">Mũi tên</span> đi · <span class="kbd">K</span> Nhặt/Đặt · <span class="kbd">L</span> Thái/Rửa/Nút · <span class="kbd">J</span> Ném · <span class="kbd">Space/RShift</span> Dash<br/>
+            <b>Tiện ích:</b> <span class="kbd">F3</span> Bật/Tắt bảng đo FPS, Frame Time, Draw Calls &amp; Bộ nhớ
           </div>
         </div>
       </div>
@@ -52,10 +65,16 @@
     <div class="card">
       <div class="row between mb-10">
         <div>
-          <h2 class="lobby-title">🍳 Phòng Chờ & Bản Đồ 25 Màn Chơi</h2>
+          <h2 class="lobby-title">🍳 Phòng Chờ &amp; Bản Đồ 25 Màn Chơi</h2>
           <div id="lobbyModeBadge" class="badge mt-4">Chế độ: Local Co-op</div>
         </div>
-        <div class="row">
+        <div class="row gap-6">
+          <select id="lobbyQualitySelect" class="select-sm quality-sync" aria-label="Mức đồ họa">
+            <option value="low">Đồ họa: Low</option>
+            <option value="medium">Đồ họa: Medium</option>
+            <option value="high">Đồ họa: High</option>
+            <option value="ultra">Đồ họa: Ultra</option>
+          </select>
           <button id="btnUnlockAll" class="btn btn-sm" title="Mở khóa toàn bộ 25 màn">🔓 Mở Khóa Cả 25 Màn</button>
           <button id="btnBackHome" class="btn btn-sm">← Trang Chủ</button>
         </div>
@@ -98,27 +117,34 @@
     <div id="topHud">
       <div id="ordersBar"></div>
       <div id="hudRight">
-        <div class="stat-box">
+        <div class="stat-box score-box">
           <div class="stat-lbl">Điểm / Combo</div>
           <div class="stat-val amber"><span id="hudScore">0</span> <small id="hudCombo" class="combo-tag">x1</small></div>
         </div>
-        <div class="stat-box">
+        <div class="stat-box time-box">
           <div class="stat-lbl">Thời gian</div>
           <div class="stat-val" id="hudTime">03:00</div>
         </div>
-        <div class="stat-box minw-74">
+        <div class="stat-box minw-78">
           <div class="stat-lbl" id="hudLvlLabel">Màn 1</div>
           <div class="stat-val stars-mini" id="hudStarsPreview">☆☆☆</div>
         </div>
         <div class="col gap-4">
-          <button id="btnMute" class="btn btn-sm">🔊 Âm thanh</button>
-          <button id="btnPause" class="btn btn-sm">⏸ Menu</button>
+          <div class="row gap-4">
+            <button id="btnQualityCycle" class="btn btn-sm btn-hud" title="Đổi mức đồ họa ngay lập tức">✨ High</button>
+            <button id="btnPerfToggle" class="btn btn-sm btn-hud" title="Bật/tắt thống kê hiệu năng (F3)">📊</button>
+          </div>
+          <div class="row gap-4">
+            <button id="btnMute" class="btn btn-sm btn-hud">🔊</button>
+            <button id="btnPause" class="btn btn-sm btn-hud">⏸ Menu</button>
+          </div>
         </div>
       </div>
     </div>
 
     <div id="canvasWrap">
       <div id="bannerMsg"></div>
+      <div id="perfOverlay" class="perf-overlay" style="display:none"></div>
       <canvas id="gameCanvas"></canvas>
     </div>
 
@@ -144,6 +170,15 @@
     <div class="modal-box">
       <h2 class="mt-0">⏸ Tạm Dừng Bếp</h2>
       <p id="pauseRecipeGuide" class="recipe-guide"></p>
+      <div class="quality-bar mt-12">
+        <span class="muted fs-13">Chất lượng đồ họa (Giữ nguyên độ sắc nét):</span>
+        <div class="row center gap-6 mt-6" id="pauseQualityBtns">
+          <button class="btn btn-sm q-btn" data-q="low">Low</button>
+          <button class="btn btn-sm q-btn" data-q="medium">Medium</button>
+          <button class="btn btn-sm q-btn" data-q="high">High</button>
+          <button class="btn btn-sm q-btn" data-q="ultra">Ultra</button>
+        </div>
+      </div>
       <div class="row center mt-16">
         <button id="btnResume" class="btn btn-green">▶ Tiếp Tục</button>
         <button id="btnRestart" class="btn btn-cyan">🔄 Chơi Lại</button>
@@ -168,6 +203,7 @@
 
   <script src="js/audio.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/graphics.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/net.js"></script>

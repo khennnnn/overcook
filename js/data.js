@@ -83,11 +83,41 @@ window.NB.RECIPES = {
 };
 
 window.NB.WORLDS = [
-  { id: 1, name: "World 1: Cozy Bistro", color: "#f59e0b", flA: "#3b302b", flB: "#332924" },
-  { id: 2, name: "World 2: Street Food Alley", color: "#ef4444", flA: "#2a2d3d", flB: "#232533" },
-  { id: 3, name: "World 3: Artisan Trattoria", color: "#10b981", flA: "#283630", flB: "#212d28" },
-  { id: 4, name: "World 4: Extreme Expeditions", color: "#3b82f6", flA: "#1d293b", flB: "#162030" },
-  { id: 5, name: "World 5: Neon Cyber-Kitchen", color: "#a855f7", flA: "#1b132b", flB: "#140e21" }
+  {
+    id: 1, name: "World 1: Cozy Bistro", color: "#f59e0b",
+    flA: "#4a382c", flB: "#3f2f25",
+    wallTop: "#5c4132", wallFront: "#34221a", wallTrim: "#d97706",
+    counterTop: "#d6b896", counterEdge: "#b5916b", counterFront: "#5b3d2b",
+    accent: "#fbbf24"
+  },
+  {
+    id: 2, name: "World 2: Street Food Alley", color: "#ef4444",
+    flA: "#2d3244", flB: "#252938",
+    wallTop: "#3b4259", wallFront: "#1f2433", wallTrim: "#f97316",
+    counterTop: "#94a3b8", counterEdge: "#64748b", counterFront: "#334155",
+    accent: "#fb7185"
+  },
+  {
+    id: 3, name: "World 3: Artisan Trattoria", color: "#10b981",
+    flA: "#3c4b43", flB: "#313e37",
+    wallTop: "#6d4637", wallFront: "#43281f", wallTrim: "#34d399",
+    counterTop: "#e6dec8", counterEdge: "#c2b699", counterFront: "#5a4638",
+    accent: "#34d399"
+  },
+  {
+    id: 4, name: "World 4: Extreme Expeditions", color: "#3b82f6",
+    flA: "#223147", flB: "#1b273a",
+    wallTop: "#364c69", wallFront: "#1c2b3e", wallTrim: "#38bdf8",
+    counterTop: "#93a5bc", counterEdge: "#647891", counterFront: "#2c3d52",
+    accent: "#38bdf8"
+  },
+  {
+    id: 5, name: "World 5: Neon Cyber-Kitchen", color: "#a855f7",
+    flA: "#1b1530", flB: "#140f26",
+    wallTop: "#2b224a", wallFront: "#130d24", wallTrim: "#c084fc",
+    counterTop: "#3b4266", counterEdge: "#22d3ee", counterFront: "#191c33",
+    accent: "#c084fc"
+  }
 ];
 
 window.NB.LEVELS = [
@@ -223,7 +253,6 @@ window.NB.buildLevelGrid = function (lvl) {
   (lvl.extraSt || []).forEach(s => { if (s !== 'B' && appList.filter(x => x === s).length < 2) appList.push(s); });
   if (appList.some(s => 'OAYIMV'.includes(s))) appList.push('X');
 
-  // Place appliances along top wall (for split layout, keep appliances on right half so Chef 2 cooks!)
   let tx = lvl.layout === 'split' ? midX + 1 : 2;
   for (const s of appList) {
     while (tx < W - 1 && (g[1][tx] === '~' || g[1][tx] === '#' || g[1][tx] === 'C')) tx++;
@@ -233,20 +262,15 @@ window.NB.buildLevelGrid = function (lvl) {
     }
   }
 
-  // Right wall: 4 plates, 2 serving hatches, counter
   let ry = 1;
   ['P', 'P', 'P', 'P', 'S', 'S', 'C'].forEach(ch => {
     if (ry < H - 1) { g[ry][W - 1] = ch; ry++; }
   });
 
-  // Left wall: Chopping boards & Trash
   g[2][0] = 'B'; g[4][0] = 'B'; if (H >= 9) g[6][0] = 'B'; g[H - 2][0] = 'T';
-
-  // Bottom wall: Sink & Plate Return
   g[H - 1][W - 3] = 'R'; g[H - 1][W - 5] = 'K';
   if (lvl.id >= 24) g[H - 1][W - 6] = 'K';
 
-  // Place all required ingredient crates on reachable perimeter slots
   const cratePositions = {};
   const perimeterSlots = [];
   for (let y = 1; y < H - 1; y++) if (g[y][0] === '#') perimeterSlots.push([0, y]);
